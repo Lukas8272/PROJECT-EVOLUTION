@@ -1,7 +1,7 @@
 import { BookOpen, Crown, Dices, Flame, Skull, Sparkles, Swords, Target, Trophy, Zap } from "lucide-react";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
-import { exigirUsuario } from "@/lib/auth/dal";
+import { exigirUsuario, senhaPropriaObrigatoria } from "@/lib/auth/dal";
 import { BANNER_PERFIL, COR_PERFIL } from "@/lib/conta/aparencia";
 import { calcularEstatisticas } from "@/lib/conta/estatisticas";
 import { banco } from "@/lib/db";
@@ -30,6 +30,7 @@ export default async function PaginaConta() {
   // Para o navegador vai só o necessário: nada de hash de senha, segredo do 2FA ou chave pública.
   const resumoSeguranca = {
     temSenhaPropria: Boolean(seguranca.senhaHash),
+    senhaObrigatoria: senhaPropriaObrigatoria(),
     email: seguranca.email,
     duasEtapas: Boolean(seguranca.totpSegredo),
     chaves: seguranca.chaves.map((c) => ({ id: c.id, nome: c.nome, criadaEm: c.criadaEm, usadaEm: c.usadaEm })),

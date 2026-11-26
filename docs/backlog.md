@@ -137,3 +137,8 @@ Base: `construtor-de-sistemas.md` e `acesso.md`. Caso de teste: Metrish System (
 - [x] Bloco "Cartões": o mestre define os campos (texto, descrição, número, escolha, fórmula); o jogador cria, duplica, busca, filtra por categoria e rola; cartões com fórmula viram ações no combate (sorteio e fórmula lidos no servidor; só dono e mestre recebem)
 - [x] Ficha ao vivo: consulta a cada 3 s (aba visível), junta o que mudou no servidor sem apagar o que o jogador está digitando, aviso na tela; com Supabase Realtime vira instantâneo
 - [ ] Banner no cartão do personagem em Fichas/Mesas
+
+## Segurança (auditoria de 26/11/2026 — ver security-audit/)
+- [x] AUD-001: tokens com chave e audiência por finalidade (pre_sessao não vale como sessão).
+- [x] AUD-002: senha própria obrigatória em produção (tela /criar-senha).
+- [ ] AUD-003 a AUD-013 (limite por cf-connecting-ip e por conta, versão de sessão, reautenticação, bônus no servidor, backup, cabeçalhos, origem fixa).

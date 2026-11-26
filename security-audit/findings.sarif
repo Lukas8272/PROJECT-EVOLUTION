@@ -1,0 +1,356 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Revisão manual (Claude Code)",
+          "informationUri": "https://owasp.org/www-project-application-security-verification-standard/",
+          "rules": [
+            {
+              "id": "AUD-001",
+              "name": "AUD-001",
+              "shortDescription": {
+                "text": "Cookie da etapa intermediária do login vira sessão completa (pula a verificação em duas etapas)"
+              }
+            },
+            {
+              "id": "AUD-002",
+              "name": "AUD-002",
+              "shortDescription": {
+                "text": "Senha do grupo autentica como qualquer usuário sem senha própria, inclusive o dono"
+              }
+            },
+            {
+              "id": "AUD-003",
+              "name": "AUD-003",
+              "shortDescription": {
+                "text": "Limite de tentativas de login usa o IP informado pelo próprio cliente"
+              }
+            },
+            {
+              "id": "AUD-004",
+              "name": "AUD-004",
+              "shortDescription": {
+                "text": "Sessões de 30 dias não podem ser revogadas (sair, trocar a senha ou redefinir não derruba outros aparelhos)"
+              }
+            },
+            {
+              "id": "AUD-005",
+              "name": "AUD-005",
+              "shortDescription": {
+                "text": "Ativar 2FA, cadastrar chave de acesso e mudar e-mail não pedem a senha de novo"
+              }
+            },
+            {
+              "id": "AUD-006",
+              "name": "AUD-006",
+              "shortDescription": {
+                "text": "Bônus 'só o mestre' e limites da ficha são aplicados só na tela"
+              }
+            },
+            {
+              "id": "AUD-007",
+              "name": "AUD-007",
+              "shortDescription": {
+                "text": "Sem backup do banco local; segredos de 2FA guardados em texto puro no disco"
+              }
+            },
+            {
+              "id": "AUD-008",
+              "name": "AUD-008",
+              "shortDescription": {
+                "text": "Origens aceitas pelas ações do servidor incluem qualquer túnel *.trycloudflare.com"
+              }
+            },
+            {
+              "id": "AUD-009",
+              "name": "AUD-009",
+              "shortDescription": {
+                "text": "Sem cabeçalhos de segurança (CSP, proteção contra iframe, nosniff, Referrer-Policy)"
+              }
+            },
+            {
+              "id": "AUD-010",
+              "name": "AUD-010",
+              "shortDescription": {
+                "text": "Imagens por link https externo revelam o IP de quem abre a ficha ou a mesa"
+              }
+            },
+            {
+              "id": "AUD-011",
+              "name": "AUD-011",
+              "shortDescription": {
+                "text": "Histórico de rolagens aceita resultados de dados enviados pelo navegador"
+              }
+            },
+            {
+              "id": "AUD-012",
+              "name": "AUD-012",
+              "shortDescription": {
+                "text": "Chave de acesso usa o endereço informado pelo cabeçalho Host quando SITE_URL está vazia (configuração atual do PC)"
+              }
+            },
+            {
+              "id": "AUD-013",
+              "name": "AUD-013",
+              "shortDescription": {
+                "text": "Código de 6 dígitos pode ser reutilizado dentro da janela de validade"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "AUD-001",
+          "level": "error",
+          "message": {
+            "text": "Cookie da etapa intermediária do login vira sessão completa (pula a verificação em duas etapas) (CONFIRMADO, confiança alta)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "site/src/lib/auth/sessao.ts"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AUD-002",
+          "level": "error",
+          "message": {
+            "text": "Senha do grupo autentica como qualquer usuário sem senha própria, inclusive o dono (CONFIRMADO, confiança alta)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "site/src/lib/auth/senha.ts"
+                },
+                "region": {
+                  "startLine": 130
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AUD-003",
+          "level": "warning",
+          "message": {
+            "text": "Limite de tentativas de login usa o IP informado pelo próprio cliente (PROVÁVEL, confiança média)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "site/src/app/login/actions.ts"
+                },
+                "region": {
+                  "startLine": 26
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AUD-004",
+          "level": "warning",
+          "message": {
+            "text": "Sessões de 30 dias não podem ser revogadas (sair, trocar a senha ou redefinir não derruba outros aparelhos) (CONFIRMADO, confiança alta)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "site/src/lib/auth/sessao.ts"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AUD-005",
+          "level": "warning",
+          "message": {
+            "text": "Ativar 2FA, cadastrar chave de acesso e mudar e-mail não pedem a senha de novo (CONFIRMADO, confiança alta)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "site/src/app/(app)/conta/actions.ts"
+                },
+                "region": {
+                  "startLine": 88
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AUD-006",
+          "level": "warning",
+          "message": {
+            "text": "Bônus 'só o mestre' e limites da ficha são aplicados só na tela (CONFIRMADO, confiança alta)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "site/src/app/(app)/personagens/actions.ts"
+                },
+                "region": {
+                  "startLine": 52
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AUD-007",
+          "level": "warning",
+          "message": {
+            "text": "Sem backup do banco local; segredos de 2FA guardados em texto puro no disco (CONFIRMADO, confiança média)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "site/src/lib/db/index.ts"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AUD-008",
+          "level": "note",
+          "message": {
+            "text": "Origens aceitas pelas ações do servidor incluem qualquer túnel *.trycloudflare.com (PROVÁVEL, confiança baixa)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "site/next.config.ts"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AUD-009",
+          "level": "note",
+          "message": {
+            "text": "Sem cabeçalhos de segurança (CSP, proteção contra iframe, nosniff, Referrer-Policy) (CONFIRMADO, confiança alta)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "site/next.config.ts"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AUD-010",
+          "level": "note",
+          "message": {
+            "text": "Imagens por link https externo revelam o IP de quem abre a ficha ou a mesa (CONFIRMADO, confiança alta)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "site/src/lib/personagens/validacao.ts"
+                },
+                "region": {
+                  "startLine": 106
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AUD-011",
+          "level": "note",
+          "message": {
+            "text": "Histórico de rolagens aceita resultados de dados enviados pelo navegador (CONFIRMADO, confiança alta)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "site/src/app/(app)/rolagens/actions.ts"
+                },
+                "region": {
+                  "startLine": 26
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AUD-012",
+          "level": "note",
+          "message": {
+            "text": "Chave de acesso usa o endereço informado pelo cabeçalho Host quando SITE_URL está vazia (configuração atual do PC) (CONFIRMADO, confiança média)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "site/src/lib/auth/webauthn.ts"
+                },
+                "region": {
+                  "startLine": 150
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "AUD-013",
+          "level": "note",
+          "message": {
+            "text": "Código de 6 dígitos pode ser reutilizado dentro da janela de validade (CONFIRMADO, confiança alta)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "site/src/lib/auth/totp.ts"
+                },
+                "region": {
+                  "startLine": 35
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

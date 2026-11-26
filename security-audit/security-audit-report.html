@@ -1,0 +1,449 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auditoria de segurança — Project Evolution</title><style>
+@page { size: A4; margin: 18mm 15mm 18mm 15mm;
+  @top-left { content: "Project Evolution — Auditoria de segurança"; font: 8pt system-ui, sans-serif; color: #64748b; }
+  @top-right { content: "Confidencial · 26/11/2026"; font: 8pt system-ui, sans-serif; color: #64748b; }
+  @bottom-center { content: "Página " counter(page) " de " counter(pages); font: 8pt system-ui, sans-serif; color: #64748b; } }
+:root { color-scheme: light; }
+body { font: 10pt/1.5 system-ui, "Segoe UI", sans-serif; color: #0f172a; background: #fff; margin: 0; }
+h1 { font-size: 22pt; margin: 0 0 4mm; } h2 { font-size: 15pt; border-bottom: 2px solid #0f172a; padding-bottom: 2mm; margin-top: 0; break-before: page; }
+h3 { font-size: 12pt; margin: 6mm 0 2mm; break-after: avoid; } h4 { font-size: 10.5pt; margin: 4mm 0 1mm; color: #334155; break-after: avoid; }
+.capa { height: 240mm; display: flex; flex-direction: column; justify-content: center; }
+.capa p { color: #475569; max-width: 150mm; }
+table { border-collapse: collapse; width: 100%; margin: 2mm 0 4mm; font-size: 8.8pt; break-inside: auto; }
+th, td { border: 1px solid #cbd5e1; padding: 1.4mm 2mm; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+thead th, table.meta th { background: #f1f5f9; } table.meta th { width: 22mm; white-space: nowrap; }
+tr { break-inside: avoid; }
+code { font: 8.5pt Consolas, monospace; background: #f1f5f9; padding: 0 1mm; border-radius: 1mm; overflow-wrap: anywhere; }
+code.vetor { font-size: 7.8pt; }
+pre { font: 8.3pt/1.4 Consolas, monospace; background: #f8fafc; border: 1px solid #e2e8f0; padding: 2.5mm; white-space: pre-wrap; overflow-wrap: anywhere; break-inside: avoid; }
+.tag { color: #fff; font-size: 8pt; padding: .5mm 2mm; border-radius: 1mm; vertical-align: middle; }
+.achado { border-top: 1px solid #e2e8f0; padding-top: 2mm; }
+.achado + .achado { break-before: page; }
+dl { margin: 0; } dt { font-weight: 600; margin-top: 2mm; break-after: avoid; } dd { margin: 0 0 0 4mm; }
+.cadeia { margin-top: 1.5mm; padding: 1.5mm 2.5mm; border-left: 3px solid #b91c1c; background: #fef2f2; font-size: 9pt; }
+p.li { margin: 1mm 0 1mm 4mm; }
+.toc a { color: #0f172a; text-decoration: none; } .toc li { margin: 1mm 0; } .toc ul { font-size: 9pt; }
+a { color: #1d4ed8; }
+@media screen { body { max-width: 190mm; margin: 0 auto; padding: 16px; } .capa { height: auto; padding: 40px 0; } }
+</style></head><body>
+<div class="capa"><h1>Auditoria de segurança<br>Project Evolution</h1>
+<p><strong>Data:</strong> 2026-11-26 · <strong>Commit:</strong> bb7725a + alterações locais · <strong>Modo:</strong> STATIC_ONLY</p>
+<p>Código do workspace (branch main, commit bb7725a + alterações não commitadas em site/next.config.ts, site/src/lib/db/index.ts e ferramentas/hospedar.ps1). Modo STATIC_ONLY: somente leitura de arquivos e testes locais seguros. Produção, túnel público, Supabase e terceiros excluídos.</p>
+<p><strong>Resultado:</strong> 2 altas, 5 médias, 5 baixas, 1 informativa (11 confirmados, 2 prováveis). Nenhum segredo neste documento.</p></div>
+<h2 id="sumario">Sumário</h2><ol class="toc"><li><a href='#resumo'>1. Sumário executivo</a></li><li><a href='#escopo'>2. Escopo e metodologia</a></li><li><a href='#arquitetura'>3. Arquitetura e superfície de ataque</a></li><li><a href='#achados'>4. Achados</a><ul><li><a href='#AUD-001'>AUD-001 — Cookie da etapa intermediária do login vira sessão completa (pula a verificação em duas etapas) (ALTA)</a></li><li><a href='#AUD-002'>AUD-002 — Senha do grupo autentica como qualquer usuário sem senha própria, inclusive o dono (ALTA)</a></li><li><a href='#AUD-003'>AUD-003 — Limite de tentativas de login usa o IP informado pelo próprio cliente (MÉDIA)</a></li><li><a href='#AUD-004'>AUD-004 — Sessões de 30 dias não podem ser revogadas (sair, trocar a senha ou redefinir não derruba outros aparelhos) (MÉDIA)</a></li><li><a href='#AUD-005'>AUD-005 — Ativar 2FA, cadastrar chave de acesso e mudar e-mail não pedem a senha de novo (MÉDIA)</a></li><li><a href='#AUD-006'>AUD-006 — Bônus &#x27;só o mestre&#x27; e limites da ficha são aplicados só na tela (MÉDIA)</a></li><li><a href='#AUD-007'>AUD-007 — Sem backup do banco local; segredos de 2FA guardados em texto puro no disco (MÉDIA)</a></li><li><a href='#AUD-008'>AUD-008 — Origens aceitas pelas ações do servidor incluem qualquer túnel *.trycloudflare.com (BAIXA)</a></li><li><a href='#AUD-009'>AUD-009 — Sem cabeçalhos de segurança (CSP, proteção contra iframe, nosniff, Referrer-Policy) (BAIXA)</a></li><li><a href='#AUD-010'>AUD-010 — Imagens por link https externo revelam o IP de quem abre a ficha ou a mesa (BAIXA)</a></li><li><a href='#AUD-011'>AUD-011 — Histórico de rolagens aceita resultados de dados enviados pelo navegador (BAIXA)</a></li><li><a href='#AUD-012'>AUD-012 — Chave de acesso usa o endereço informado pelo cabeçalho Host quando SITE_URL está vazia (configuração atual do PC) (BAIXA)</a></li><li><a href='#AUD-013'>AUD-013 — Código de 6 dígitos pode ser reutilizado dentro da janela de validade (INFORMATIVA)</a></li></ul></li><li><a href='#positivos'>5. Controles positivos</a></li><li><a href='#roteiro'>6. Roteiro de correção</a></li><li><a href='#limitacoes'>7. Limitações e itens não testados</a></li><li><a href='#correcoes'>8. Correções aplicadas</a></li><li><a href='#cobertura'>Apêndice A — Matriz de cobertura</a></li><li><a href='#glossario'>Apêndice B — Glossário</a></li><li><a href='#referencias'>Apêndice C — Referências</a></li></ol>
+<p>Parte executiva: seção 1. Parte técnica: seções 2 a 7 e apêndices.</p>
+<h2 id='resumo'>1. Sumário executivo</h2><p><strong>Data:</strong> 2026-11-26 · <strong>Commit:</strong> <code>bb7725a</code> + alterações não commitadas · <strong>Modo:</strong> STATIC_ONLY (só arquivos) · <strong>Confiança geral:</strong> média</p>
+<h3>Veredicto</h3>
+<p>Para um site privado de um grupo de amigos, a base está bem feita. A autorização das fichas e mesas é aplicada no servidor e coberta por testes. Senhas e segredos são bem guardados e não há XSS nem SSRF aparentes. Mas a <strong>identidade</strong> dos usuários é fraca, e uma falha comprovada anula a verificação em duas etapas (AUD-001). <strong>Recomendação: corrigir AUD-001 e garantir senha própria para o dono antes de mandar o link aos amigos.</strong></p>
+<h3>Números (sem misturar hipóteses)</h3>
+<table><thead><tr><th>Severidade</th><th>Quantidade</th></tr></thead><tbody><tr><td>Crítica</td><td>0</td></tr><tr><td>Alta</td><td>2</td></tr><tr><td>Média</td><td>5</td></tr><tr><td>Baixa</td><td>5</td></tr><tr><td>Informativa</td><td>1</td></tr></tbody></table>
+<p>Status: 11 confirmados, 2 prováveis, 0 hipóteses.</p>
+<h3>Cinco riscos principais (em linguagem de negócio)</h3>
+<p class='li'>1. <strong>AUD-001 (ALTA)</strong> — Cookie da etapa intermediária do login vira sessão completa (pula a verificação em duas etapas).</p>
+<p class='li'>2. <strong>AUD-002 (ALTA)</strong> — Senha do grupo autentica como qualquer usuário sem senha própria, inclusive o dono.</p>
+<p class='li'>3. <strong>AUD-003 (MÉDIA)</strong> — Limite de tentativas de login usa o IP informado pelo próprio cliente.</p>
+<p class='li'>4. <strong>AUD-004 (MÉDIA)</strong> — Sessões de 30 dias não podem ser revogadas (sair, trocar a senha ou redefinir não derruba outros aparelhos).</p>
+<p class='li'>5. <strong>AUD-005 (MÉDIA)</strong> — Ativar 2FA, cadastrar chave de acesso e mudar e-mail não pedem a senha de novo.</p>
+<h3>Caminho de ataque composto mais perigoso</h3>
+<p>Um amigo sabe a senha do grupo (AUD-002) → entra como outra pessoa, mesmo que ela tenha 2FA (AUD-001) → cadastra uma chave de acesso própria sem precisar da senha (AUD-005) → a vítima troca a senha, mas a sessão e a chave continuam valendo (AUD-004). Se a vítima for o dono, ele controla os usuários do site.</p>
+<h3>Controles fortes comprovados</h3>
+<p class='li'>- Fichas privadas: só o dono e o mestre da mesa (servidor + testes).</p>
+<p class='li'>- Ações de mesa, mapa e combate exigem papel; o combate é sorteado no servidor.</p>
+<p class='li'>- scrypt + tempo constante; JWT com algoritmo fixo; cookies HttpOnly/Secure.</p>
+<p class='li'>- Segredos fora do git; segredos de produção diferentes dos de desenvolvimento.</p>
+<h3>Cobertura e limitações críticas</h3>
+<p>32/34 controles aplicáveis avaliados por revisão estática (2 não testados); 0 controles com teste dinâmico. Não houve teste no site em execução, nem varredura de dependências (CVE), nem análise do Supabase implantado.</p>
+<h3>Plano</h3>
+<p class='li'>- <strong>24–48h:</strong> corrigir AUD-001; o dono cria senha própria + 2FA.</p>
+<p class='li'>- <strong>7 dias:</strong> AUD-002 (senha própria obrigatória), AUD-003 (cf-connecting-ip + limite por conta), AUD-005 (pedir senha), AUD-007 (backup + escutar só em 127.0.0.1).</p>
+<p class='li'>- <strong>30 dias:</strong> AUD-004 (versão de sessão), AUD-006 (bônus no servidor), AUD-008, AUD-009, AUD-012.</p>
+<p class='li'>- <strong>90 dias:</strong> AUD-010, AUD-011, AUD-013, logs de segurança, varredura de dependências.</p><h2 id='escopo'>2. Escopo e metodologia</h2><table><thead><tr><th>Item</th><th>Valor</th><th>Origem</th></tr></thead><tbody><tr><td>PROJECT_ROOT</td><td>E:\Projeto Pessoal\Projeto Site (app em site/)</td><td>OBSERVADO NO PROJETO</td></tr><tr><td>PROJECT_NAME</td><td>Project Evolution</td><td>OBSERVADO NO PROJETO (src/lib/config.ts)</td></tr><tr><td>ALLOWED_TARGETS</td><td>arquivos do workspace</td><td>INFERIDO (projeto do próprio usuário; git user local)</td></tr><tr><td>EXCLUDED_TARGETS</td><td>túnel público *.trycloudflare.com, Supabase, GitHub, produção, terceiros</td><td>PADRÃO SEGURO</td></tr><tr><td>ENVIRONMENT</td><td>código local; ambiente remoto não verificado</td><td>INFERIDO</td></tr><tr><td>AUTHORIZATION_MODE</td><td>STATIC_ONLY</td><td>PADRÃO SEGURO (nenhuma resposta às perguntas de escopo)</td></tr><tr><td>AUTHORIZATION_REFERENCE</td><td>o usuário pediu a auditoria colando o prompt nesta conversa</td><td>INFORMADO PELO USUÁRIO</td></tr><tr><td>TEST_ACCOUNTS</td><td>nenhuma usada</td><td>—</td></tr><tr><td>STACK_KNOWN</td><td>Next.js 16.4.6, React 19.3, TypeScript, zod 4, jose 6.2.18, @simplewebauthn 14, otpauth 9, Supabase JS 2 (opcional), banco JSON local</td><td>OBSERVADO (package.json, node_modules)</td></tr><tr><td>SENSITIVE_DATA</td><td>hashes de senha, segredos TOTP, chaves públicas de passkey, e-mail opcional, fichas privadas</td><td>INFERIDO dos tipos (db/tipos.ts)</td></tr><tr><td>APPLY_FIXES</td><td>false</td><td>PADRÃO</td></tr><tr><td>Data/hora</td><td>2026-11-26</td><td>OBSERVADO</td></tr><tr><td>Commit</td><td>bb7725a2e074ca24a99935bd732a09397b956639 (branch main; worktree com 2 arquivos modificados + ferramentas/ não rastreado)</td><td>OBSERVADO</td></tr><tr><td>Runtime</td><td>Node.js v26.13.1, Python 3.11.9</td><td>OBSERVADO</td></tr></tbody></table>
+<h3>Ferramentas usadas</h3>
+<p class='li'>- Leitura de arquivos, grep (ripgrep/GNU grep), git log (local).</p>
+<p class='li'>- Vitest já instalado no projeto (<code>npx vitest run</code>: 14 arquivos, 113 testes passando).</p>
+<p class='li'>- Script Node local com <code>jose</code> 6.2.18 do próprio projeto e segredo sintético, para reproduzir AUD-001 sem tocar no site.</p>
+<p class='li'>- Microsoft Edge (já instalado) em modo headless para gerar o PDF a partir do HTML.</p>
+<p class='li'>- Nada foi instalado ou baixado, e nenhum código ou dependência foi enviado a serviço externo. Trivy não foi usado (advisory GHSA-69fq-xp46-6x23 não se aplica).</p>
+<h3>Normas de referência</h3>
+<p>OWASP ASVS 5.0 (por capítulo), OWASP Top 10:2025, OWASP API Security Top 10:2023, MITRE CWE, NIST SP 800-63B-4 (política de senha), RFC 8725 (boas práticas de JWT). Os números de requisitos ASVS exatos não foram verificados nesta sessão, por isso só os capítulos foram citados.</p>
+<h3>Política de redação</h3>
+<p>Nenhum segredo foi lido em claro: os valores dos arquivos .env foram comparados apenas por tamanho e pelos 8 primeiros caracteres do SHA-256, e não foram copiados para este relatório. banco.json não foi aberto.</p>
+<h3>Limites dinâmicos</h3>
+<p>Nenhum teste dinâmico foi feito (modo STATIC_ONLY).</p><h2 id='arquitetura'>3. Arquitetura e superfície de ataque</h2><pre>flowchart LR
+  A[Amigo / navegador] --&gt;|HTTPS| CF[Túnel Cloudflare *.trycloudflare.com]
+  X[Atacante externo] --&gt;|HTTPS| CF
+  CF --&gt;|HTTP localhost:3000| N[next start no PC do dono]
+  LAN[Rede local] -.-&gt;|HTTP :3000, todas as interfaces| N
+  N --&gt; P[proxy.ts: checa só se existe o cookie]
+  N --&gt; SA[Server Actions + páginas RSC]
+  SA --&gt; DAL[dal.ts: usuarioAtual → JWT + busca no banco]
+  SA --&gt; PERM[lib/mesas/permissoes.ts, lib/sistemas/permissoes.ts]
+  SA --&gt; DB[(banco.json local / Supabase opcional)]
+  SA -.-&gt;|imagens https externas| EXT[Servidores de imagem de terceiros]</pre>
+<h3>Fronteiras de confiança</h3>
+<p class='li'>1. Internet → túnel Cloudflare → servidor no PC (TLS termina na Cloudflare; o tráfego até localhost é HTTP).</p>
+<p class='li'>2. Navegador → Server Actions: toda entrada é validada com zod.</p>
+<p class='li'>3. Usuário → papel na mesa (mestre, jogador, visitante) → objeto (ficha, mapa).</p>
+<p class='li'>4. Dono do site (papel &#x27;dono&#x27;) → gestão de usuários.</p>
+<h3>Entradas</h3>
+<p class='li'>- Login: nome + senha; código TOTP; resposta WebAuthn.</p>
+<p class='li'>- Server Actions: personagens, mesas, mapa (operações, combate), sistemas (definição JSON), rolagens, conta, usuários.</p>
+<p class='li'>- Imagens: data:image/(webp|png|jpeg) até ~400 KB (retrato/avatar), banner e fundo do mapa até alguns MB, ou link https.</p>
+<h3>Saídas para fora (egress)</h3>
+<p>Nenhuma feita pelo servidor; só o navegador busca as imagens https externas.</p>
+<h3>Ativos mais valiosos</h3>
+<p class='li'>1. Conta &#x27;dono&#x27; (gestão de usuários). 2. SESSION_SECRET (forja sessões de qualquer pessoa). 3. banco.json (todos os dados, hashes e segredos TOTP). 4. SENHA_GRUPO. 5. Fichas privadas.</p>
+<h3>Matriz ator × papel × objeto × ação (resumo)</h3>
+<table><thead><tr><th>Ator</th><th>Ler ficha alheia</th><th>Editar ficha alheia</th><th>Mestre: editar mesa</th><th>Gerir usuários</th></tr></thead><tbody><tr><td>Anônimo</td><td>não (proxy + DAL)</td><td>não</td><td>não</td><td>não</td></tr><tr><td>Jogador A (mesa 1)</td><td>não</td><td>não</td><td>não</td><td>não</td></tr><tr><td>Mestre mesa 1</td><td>sim, só fichas na mesa 1</td><td>sim, na mesa 1</td><td>sim, mesa 1</td><td>não</td></tr><tr><td>Mestre mesa 2</td><td>não (fichas da mesa 1)</td><td>não</td><td>não</td><td>não</td></tr><tr><td>Dono do site</td><td>não, salvo se mestre</td><td>não</td><td>não, salvo se mestre</td><td>sim</td></tr><tr><td>Qualquer membro com a senha do grupo</td><td><strong>sim, como outra pessoa (AUD-002)</strong></td><td><strong>sim</strong></td><td><strong>sim</strong></td><td><strong>sim, se o dono não tiver senha própria</strong></td></tr></tbody></table><h2 id='achados'>4. Achados</h2><section class="achado" id="AUD-001">
+<h3><span class="tag" style="background:#b91c1c">ALTA</span> AUD-001 — Cookie da etapa intermediária do login vira sessão completa (pula a verificação em duas etapas)</h3>
+<table class="meta"><tr><th>Status</th><td>CONFIRMADO · confiança alta</td><th>Prazo</th><td>URGENTE (24–48h)</td></tr>
+<tr><th>Onde</th><td colspan="3"><code>site/src/lib/auth/sessao.ts:21-29 (lerToken); site/src/lib/auth/temporarios.ts:184-197 (gravarTemporario); site/src/app/login/actions.ts:57-61</code></td></tr>
+<tr><th>CWE</th><td>CWE-287 (Improper Authentication); relacionado a CWE-345</td><th>OWASP</th><td>A07 Authentication Failures<br>API2 Broken Authentication</td></tr>
+<tr><th>ASVS</th><td>V6 Authentication / V9 Self-contained Tokens (requisito exato não verificado)</td><th>Responsável</th><td>Backend / autenticação</td></tr>
+<tr><th>CVSS v4.0</th><td colspan="3"><code class="vetor">CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N (vetor proposto; score não calculado em calculadora oficial)</code></td></tr></table>
+<h4>Entenda a brecha</h4>
+<dl>
+<dt>O que encontramos</dt><dd>Quem passa pela primeira etapa do login (nome + senha) de uma conta com verificação em duas etapas recebe um cookie temporário que o servidor também aceita como sessão completa.</dd>
+<dt>Como deveria funcionar</dt><dd>Depois da senha, o servidor deveria entregar algo que só serve para a tela do código de 6 dígitos. A sessão de verdade só deveria existir depois do código correto.</dd>
+<dt>O que está acontecendo</dt><dd>O cookie temporário &#x27;pre_sessao&#x27; e o cookie de sessão &#x27;sessao&#x27; são tokens JWT (um bilhete assinado pelo servidor) assinados com o mesmo segredo, o mesmo algoritmo, e ambos levam o campo &#x27;uid&#x27;. A função lerToken confere só a assinatura e se &#x27;uid&#x27; é texto; ela não confere o campo &#x27;proposito&#x27;. Por isso, o valor do cookie &#x27;pre_sessao&#x27; copiado para o cookie &#x27;sessao&#x27; é aceito como login completo.</dd>
+<dt>Por que isso é uma brecha</dt><dd>A verificação em duas etapas existe justamente para proteger a conta quando a senha vaza. Aqui ela pode ser pulada por quem já sabe a senha. Neste projeto isso é mais grave do que o normal: contas sem senha própria entram com a senha do grupo, que todos os amigos conhecem (ver AUD-002). Para essas contas, a segunda etapa era a única barreira contra outro membro do grupo.<div class="cadeia">Senha do grupo (conhecida) → servidor grava cookie pre_sessao {uid, proposito} → usuário copia o valor para o cookie &#x27;sessao&#x27; no DevTools → lerToken valida assinatura e uid, ignora &#x27;proposito&#x27; → usuarioAtual() devolve a vítima → acesso completo à conta.</div></dd>
+<dt>Como alguém poderia abusar</dt><dd>Um membro do grupo digita o nome de um colega que ativou a verificação em duas etapas, usa a senha do grupo, abre o DevTools na tela do código, copia o cookie pre_sessao para um cookie chamado &#x27;sessao&#x27; e recarrega a página: entra como o colega sem o código. Se a vítima for o dono, ganha a tela Usuários.</dd>
+<dt>O que pode acontecer</dt><dd><strong>Demonstrado:</strong> Demonstrado em teste local com segredo sintético: um token gerado exatamente como gravarTemporario(&#x27;pre_sessao&#x27;, {uid}) passa na mesma verificação de lerToken (resultado: aceito, uid=usuario-canario). Não foi testado contra o site em execução.<br><strong>Potencial:</strong> Tomada de qualquer conta que dependa da segunda etapa, inclusive a do dono: ver e editar fichas, mesas e usuários, redefinir a segurança de outros.</dd>
+<dt>Por que recebeu este nível</dt><dd>ALTA, e não CRÍTICA, porque o atacante precisa saber a senha da vítima (a do grupo ou a própria). Também não é MÉDIA: dentro do grupo essa senha é conhecida por todos, a exploração não exige interação da vítima e anula por completo um controle de segurança. Sobe para CRÍTICA se a conta do dono continuar usando a senha do grupo. Cai para MÉDIA se todos tiverem senha própria forte e única.</dd>
+<dt>Como corrigir</dt><dd>Em lerToken, exigir um claim de tipo exclusivo da sessão, por exemplo typ=&#x27;sessao&#x27; ou aud=&#x27;sessao&#x27;, e rejeitar tokens que tenham &#x27;proposito&#x27;. Melhor ainda: derivar chaves diferentes por finalidade a partir de SESSION_SECRET (HKDF com rótulos &#x27;sessao&#x27; e &#x27;temporario&#x27;). Isso invalida sessões antigas, então avise o grupo que todos precisarão entrar de novo.</dd>
+<dt>Como confirmar a correção</dt><dd>Teste unitário: o token de gravarTemporario(&#x27;pre_sessao&#x27;) deve dar null em lerToken; o de desafio_chave também; o de criarSessao deve funcionar. Teste manual: copiar pre_sessao para &#x27;sessao&#x27; deve levar ao /login.</dd>
+</dl>
+<h4>Detalhes técnicos</h4>
+<p><strong>Evidência:</strong> sessao.ts:24-25 → <code>jwtVerify(token, chave(), { algorithms: [&quot;HS256&quot;] }); return typeof payload.uid === &quot;string&quot; ? { uid: payload.uid } : null;</code> · temporarios.ts:185 → <code>new SignJWT({ ...dados, proposito })</code> com a mesma chave() derivada de SESSION_SECRET · actions.ts:59 → <code>gravarTemporario(&quot;pre_sessao&quot;, { uid: usuario.id })</code>.</p>
+<p><strong>Causa-raiz:</strong> Tokens de finalidades diferentes compartilham chave e formato, sem separação de tipo ou audiência (token confusion).</p>
+<pre>// sessao.ts
+const { payload } = await jwtVerify(token, chaveSessao(), { algorithms: [&quot;HS256&quot;], audience: &quot;sessao&quot; });
+// criarSessao: new SignJWT({ uid }).setAudience(&quot;sessao&quot;)...
+// temporarios.ts: .setAudience(proposito) e jwtVerify(..., { audience: proposito })</pre>
+<p><strong>Risco residual:</strong> Baixo depois da correção. As sessões emitidas antes dela deixam de valer, o que é o comportamento desejado.</p>
+</section><section class="achado" id="AUD-002">
+<h3><span class="tag" style="background:#b91c1c">ALTA</span> AUD-002 — Senha do grupo autentica como qualquer usuário sem senha própria, inclusive o dono</h3>
+<table class="meta"><tr><th>Status</th><td>CONFIRMADO · confiança alta</td><th>Prazo</th><td>CURTO (até 7 dias)</td></tr>
+<tr><th>Onde</th><td colspan="3"><code>site/src/lib/auth/senha.ts:130-133 (senhaDoUsuarioConfere); site/src/app/login/actions.ts:42-55</code></td></tr>
+<tr><th>CWE</th><td>CWE-287 (Improper Authentication); CWE-1391 (Use of Weak Credentials), aplicável por analogia</td><th>OWASP</th><td>A07 Authentication Failures; A06 Insecure Design<br>API2 Broken Authentication</td></tr>
+<tr><th>ASVS</th><td>V6 Authentication (requisito exato não verificado)</td><th>Responsável</th><td>Dono do site / produto</td></tr>
+<tr><th>CVSS v4.0</th><td colspan="3"><code class="vetor">CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:L/SC:N/SI:N/SA:N (vetor proposto; &#x27;PR:L&#x27; representa saber a senha do grupo)</code></td></tr></table>
+<h4>Entenda a brecha</h4>
+<dl>
+<dt>O que encontramos</dt><dd>O login é nome cadastrado + senha do grupo. Quem conhece a senha do grupo entra na conta de qualquer pessoa que ainda não criou uma senha própria, inclusive na conta &#x27;dono&#x27;.</dd>
+<dt>Como deveria funcionar</dt><dd>Cada pessoa deveria provar que é ela mesma com algo só dela. A senha compartilhada poderia, no máximo, servir para o primeiro acesso, e logo em seguida o site exigiria uma senha própria.</dd>
+<dt>O que está acontecendo</dt><dd>senhaDoUsuarioConfere usa a senha própria se existir; senão, compara com SENHA_GRUPO. Os nomes de usuário não são segredo: aparecem nas mesas, no Escudo e nos tokens do mapa. O site não obriga ninguém a criar senha própria, nem o dono.</dd>
+<dt>Por que isso é uma brecha</dt><dd>A identidade de cada amigo, e com ela a regra de que só o mestre vê a ficha do seu jogador, depende de ninguém do grupo se passar por outro. Com a mesma senha para todos, essa regra protege contra estranhos, mas não contra membros do grupo. A conta &#x27;dono&#x27; tem funções extras (cadastrar e remover usuários, redefinir a segurança deles).<div class="cadeia">Nome visível na mesa + senha do grupo → senhaDoGrupoConfere = verdadeiro → criarSessao(uid da vítima) → acesso total à conta da vítima.</div></dd>
+<dt>Como alguém poderia abusar</dt><dd>Um amigo curioso entra como o mestre de outra mesa para ler as fichas privadas dos jogadores, ou entra como &#x27;dono&#x27; e remove ou recadastra usuários.</dd>
+<dt>O que pode acontecer</dt><dd><strong>Demonstrado:</strong> Comportamento confirmado pela leitura do código. Não foi executado contra o site.<br><strong>Potencial:</strong> Quebra da privacidade das fichas, perda de dados (personagens e mesas apagados pela conta da vítima) e controle administrativo do site.</dd>
+<dt>Por que recebeu este nível</dt><dd>ALTA porque alcança a conta administrativa sem interação da vítima. Não é CRÍTICA porque exige ser do grupo (saber a senha) e porque o modelo foi uma decisão consciente para um grupo pequeno de amigos. Sobe se a senha do grupo vazar para fora (por exemplo, um print no Discord). Cai para BAIXA quando todos, e no mínimo o dono, tiverem senha própria.</dd>
+<dt>Como corrigir</dt><dd>(1) Imediato: o dono cria a senha própria em Conta → Segurança e ativa a verificação em duas etapas, depois de corrigir AUD-001. (2) No código: na produção, recusar a senha do grupo para o papel &#x27;dono&#x27;. Para os demais, depois do login com a senha do grupo, levar a uma tela obrigatória de criação de senha própria antes de liberar o site (um campo &#x27;precisaTrocarSenha&#x27; em seguranca).</dd>
+<dt>Como confirmar a correção</dt><dd>Teste: o dono com senhaHash nulo não consegue entrar com SENHA_GRUPO em NODE_ENV=production. Um usuário sem senha própria que entra com a senha do grupo é redirecionado para /conta e não consegue chamar outras ações até criar a sua.</dd>
+</dl>
+<h4>Detalhes técnicos</h4>
+<p><strong>Evidência:</strong> senha.ts:131-132 → <code>return senhaHash ? conferirHashSenha(tentativa, senhaHash) : senhaDoGrupoConfere(tentativa);</code> · actions.ts:46-49: o dono é criado automaticamente pelo nome em DONO_USUARIO.</p>
+<p><strong>Causa-raiz:</strong> Credencial compartilhada usada como fator único de identidade individual.</p>
+<pre>if (!senhaHash &amp;&amp; usuario.papel === &quot;dono&quot; &amp;&amp; process.env.NODE_ENV === &quot;production&quot;) return false;</pre>
+<p><strong>Risco residual:</strong> Médio enquanto houver contas usando a senha do grupo.</p>
+</section><section class="achado" id="AUD-003">
+<h3><span class="tag" style="background:#b45309">MÉDIA</span> AUD-003 — Limite de tentativas de login usa o IP informado pelo próprio cliente</h3>
+<table class="meta"><tr><th>Status</th><td>PROVÁVEL · confiança média</td><th>Prazo</th><td>CURTO (até 7 dias)</td></tr>
+<tr><th>Onde</th><td colspan="3"><code>site/src/app/login/actions.ts:26-28 (ipDaRequisicao); site/src/lib/auth/senha.ts:150-165</code></td></tr>
+<tr><th>CWE</th><td>CWE-307 (Improper Restriction of Excessive Authentication Attempts); CWE-348 (Use of Less Trusted Source)</td><th>OWASP</th><td>A07 Authentication Failures<br>API4 Unrestricted Resource Consumption; API2</td></tr>
+<tr><th>ASVS</th><td>V6 Authentication (requisito exato não verificado)</td><th>Responsável</th><td>Backend / autenticação</td></tr>
+<tr><th>CVSS v4.0</th><td colspan="3"><code class="vetor">CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:L/VI:L/VA:L/SC:N/SI:N/SA:N (vetor proposto)</code></td></tr></table>
+<h4>Entenda a brecha</h4>
+<dl>
+<dt>O que encontramos</dt><dd>O bloqueio de 8 erros por minuto é contado pelo primeiro valor do cabeçalho X-Forwarded-For, que quem faz a requisição pode escrever como quiser.</dd>
+<dt>Como deveria funcionar</dt><dd>O contador deveria usar um IP em que o servidor confia, o que o túnel ou proxy realmente viu, e contar também por conta, para que trocar de IP não zere o limite.</dd>
+<dt>O que está acontecendo</dt><dd>ipDaRequisicao() pega <code>x-forwarded-for.split(&#x27;,&#x27;)[0]</code>. Pela documentação pública da Cloudflare, quando o cliente já manda um X-Forwarded-For, ela acrescenta o IP verdadeiro no fim, então o primeiro valor continua sendo o inventado. Não há limite por conta, e o mapa de erros em memória cresce sem limpeza das chaves.</dd>
+<dt>Por que isso é uma brecha</dt><dd>Com um valor novo de X-Forwarded-For a cada tentativa, o limite nunca é atingido. Isso permite testar muitas senhas próprias (mínimo de 8 caracteres) e muitos códigos de 6 dígitos (a chave do limite do código também usa o IP). Cada IP inventado deixa uma entrada no mapa, o que pode encher a memória do servidor no seu PC.<div class="cadeia">Cabeçalho controlado pelo cliente → usado como chave do limite → contador sempre zerado → tentativas sem limite de senha e de código.</div></dd>
+<dt>Como alguém poderia abusar</dt><dd>Um script de fora do grupo, com o endereço do túnel, tenta senhas comuns para os nomes que aparecem no site, mudando o X-Forwarded-For a cada pedido.</dd>
+<dt>O que pode acontecer</dt><dd><strong>Demonstrado:</strong> Não demonstrado. O código foi confirmado; o comportamento da Cloudflare com um X-Forwarded-For já presente não foi testado (vem da documentação, não de teste).<br><strong>Potencial:</strong> Adivinhar senhas próprias fracas, gastar CPU com o scrypt de cada tentativa e aumentar o uso de memória.</dd>
+<dt>Por que recebeu este nível</dt><dd>MÉDIA: a senha do grupo de produção tem 27 caracteres aleatórios, então adivinhá-la é inviável, e por isso não é ALTA. Senhas próprias de 8 caracteres e o custo de CPU e memória tornam o problema real, por isso não é BAIXA. Sobe se alguém usar uma senha própria fraca. Cai se o limite passar a usar cf-connecting-ip e a contar também por conta.</dd>
+<dt>Como corrigir</dt><dd>Atrás do túnel da Cloudflare, ler <code>cf-connecting-ip</code>; sem túnel, usar o IP do socket. Somar um limite por nome normalizado (por exemplo, 10 erros por 15 minutos, com espera crescente) e limpar periodicamente as chaves vencidas do mapa.</dd>
+<dt>Como confirmar a correção</dt><dd>Teste: 9 tentativas erradas com X-Forwarded-For diferentes e o mesmo cf-connecting-ip → a 9ª deve ser bloqueada. 11 erros para o mesmo nome vindos de IPs diferentes → bloqueado.</dd>
+</dl>
+<h4>Detalhes técnicos</h4>
+<p><strong>Evidência:</strong> actions.ts:27 → <code>(await headers()).get(&quot;x-forwarded-for&quot;)?.split(&quot;,&quot;)[0]?.trim() || &quot;local&quot;</code>; senha.ts:152 <code>const erros = new Map&lt;string, number[]&gt;()</code> sem remoção de chaves.</p>
+<p><strong>Causa-raiz:</strong> Confiança em um cabeçalho de proxy sem saber qual proxy é confiável; limite só por origem.</p>
+<pre>const h = await headers();
+const ip = h.get(&quot;cf-connecting-ip&quot;) ?? &quot;local&quot;;
+const chaves = [ip, `nome:${normalizarNome(nome)}`];</pre>
+<p><strong>Risco residual:</strong> Baixo com o limite por conta e a senha do grupo forte.</p>
+</section><section class="achado" id="AUD-004">
+<h3><span class="tag" style="background:#b45309">MÉDIA</span> AUD-004 — Sessões de 30 dias não podem ser revogadas (sair, trocar a senha ou redefinir não derruba outros aparelhos)</h3>
+<table class="meta"><tr><th>Status</th><td>CONFIRMADO · confiança alta</td><th>Prazo</th><td>MÉDIO (até 30 dias)</td></tr>
+<tr><th>Onde</th><td colspan="3"><code>site/src/lib/auth/sessao.ts:11,31-50; site/src/app/(app)/conta/actions.ts:50-63; site/src/app/(app)/usuarios/actions.ts:48</code></td></tr>
+<tr><th>CWE</th><td>CWE-613 (Insufficient Session Expiration)</td><th>OWASP</th><td>A07 Authentication Failures<br>API2 Broken Authentication</td></tr>
+<tr><th>ASVS</th><td>V7 Session Management (requisito exato não verificado)</td><th>Responsável</th><td>Backend / autenticação</td></tr>
+<tr><th>CVSS v4.0</th><td colspan="3"><code class="vetor">CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N (vetor proposto)</code></td></tr></table>
+<h4>Entenda a brecha</h4>
+<dl>
+<dt>O que encontramos</dt><dd>O login cria um bilhete assinado que vale por 30 dias e não fica registrado no servidor. &#x27;Sair&#x27; só apaga o cookie daquele navegador.</dd>
+<dt>Como deveria funcionar</dt><dd>Trocar a senha, ativar a verificação em duas etapas ou o dono usar &#x27;redefinir segurança&#x27; deveria encerrar as sessões abertas em outros aparelhos. O usuário também deveria poder sair de todos.</dd>
+<dt>O que está acontecendo</dt><dd>criarSessao assina {uid} com validade de 30 dias. lerToken não consulta nenhuma versão ou lista de sessões. A única revogação existente é apagar o usuário, porque a camada de acesso o busca no banco a cada pedido.</dd>
+<dt>Por que isso é uma brecha</dt><dd>Se alguém entrou na sua conta (por exemplo, pela AUD-001 ou pela AUD-002), trocar a senha não o expulsa: ele continua dentro por até 30 dias.<div class="cadeia">Sessão obtida indevidamente → vítima troca a senha → token antigo continua válido (sem versão) → o invasor segue com acesso.</div></dd>
+<dt>Como alguém poderia abusar</dt><dd>Um amigo entrou como você num computador compartilhado. Você cria uma senha própria, mas a sessão dele continua aberta.</dd>
+<dt>O que pode acontecer</dt><dd><strong>Demonstrado:</strong> Confirmado pela leitura: não existe nenhum campo de versão de sessão, nem lista de sessões.<br><strong>Potencial:</strong> Acesso continuado à conta por até 30 dias depois do incidente.</dd>
+<dt>Por que recebeu este nível</dt><dd>MÉDIA: precisa de uma sessão roubada antes, por isso não é ALTA, mas anula a resposta normal a um incidente, por isso não é BAIXA. Sobe junto com AUD-001 e AUD-002 sem correção. Cai com uma versão de sessão e validade menor.</dd>
+<dt>Como corrigir</dt><dd>Adicionar <code>versaoSessao</code> (um número) em seguranca. Colocá-la no token e conferir em usuarioAtual(). Incrementá-la em trocarSenha, voltarParaSenhaDoGrupo, confirmarDuasEtapas, desativarDuasEtapas, removerChave, redefinirSeguranca e num botão &#x27;Sair de todos os aparelhos&#x27;. Reduzir a validade para 7 a 14 dias, com renovação durante o uso.</dd>
+<dt>Como confirmar a correção</dt><dd>Teste: sessão A criada → trocarSenha → token A rejeitado; token novo aceito.</dd>
+</dl>
+<h4>Detalhes técnicos</h4>
+<p><strong>Evidência:</strong> sessao.ts:11 <code>DURACAO_MS = 30 * 24 * 60 * 60 * 1000</code>; sessao.ts:48-50: encerrarSessao só faz <code>cookies().delete</code>.</p>
+<p><strong>Causa-raiz:</strong> Sessão sem estado no servidor e sem mecanismo de invalidação.</p>
+<pre>new SignJWT({ uid, v: seguranca.versaoSessao })
+// usuarioAtual: if (token.v !== seguranca.versaoSessao) return null;</pre>
+<p><strong>Risco residual:</strong> Baixo.</p>
+</section><section class="achado" id="AUD-005">
+<h3><span class="tag" style="background:#b45309">MÉDIA</span> AUD-005 — Ativar 2FA, cadastrar chave de acesso e mudar e-mail não pedem a senha de novo</h3>
+<table class="meta"><tr><th>Status</th><td>CONFIRMADO · confiança alta</td><th>Prazo</th><td>CURTO (até 7 dias)</td></tr>
+<tr><th>Onde</th><td colspan="3"><code>site/src/app/(app)/conta/actions.ts:76-140 (salvarEmail, iniciarDuasEtapas, confirmarDuasEtapas, iniciarCadastroDeChave, finalizarCadastroDeChave, removerChave)</code></td></tr>
+<tr><th>CWE</th><td>CWE-287 (Improper Authentication) — falta de reautenticação para função sensível</td><th>OWASP</th><td>A07 Authentication Failures; A01 Broken Access Control<br>API2 Broken Authentication</td></tr>
+<tr><th>ASVS</th><td>V6 Authentication (requisito exato não verificado)</td><th>Responsável</th><td>Backend / autenticação</td></tr>
+<tr><th>CVSS v4.0</th><td colspan="3"><code class="vetor">CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N (vetor proposto)</code></td></tr></table>
+<h4>Entenda a brecha</h4>
+<dl>
+<dt>O que encontramos</dt><dd>Com qualquer sessão aberta, dá para cadastrar uma chave de acesso nova ou ligar a verificação em duas etapas na conta sem digitar a senha atual.</dd>
+<dt>Como deveria funcionar</dt><dd>Ações que mudam como a conta é acessada deveriam pedir a senha atual (ou um login recente, de menos de 10 minutos) e avisar o dono da conta.</dd>
+<dt>O que está acontecendo</dt><dd>trocarSenha e voltarParaSenhaDoGrupo conferem a senha atual, o que está correto. Já confirmarDuasEtapas, finalizarCadastroDeChave, removerChave e salvarEmail só exigem a sessão. O login com chave de acesso não pede o código de 6 dígitos.</dd>
+<dt>Por que isso é uma brecha</dt><dd>Quem entrou uma vez na conta, mesmo que por pouco tempo, pode deixar uma chave de acesso própria como porta dos fundos. Essa chave continua funcionando depois que a vítima cria uma senha própria. Também pode ativar a verificação em duas etapas com o autenticador dele, e aí a vítima fica trancada para fora até o dono redefinir.<div class="cadeia">Sessão da vítima (AUD-002) → finalizarCadastroDeChave sem pedir a senha → nova chave de acesso → login com a chave sem código → acesso que sobrevive à troca de senha.</div></dd>
+<dt>Como alguém poderia abusar</dt><dd>Um amigo entra como você com a senha do grupo e cadastra o celular dele como chave de acesso. Semanas depois você cria uma senha própria, mas ele continua entrando com a digital dele.</dd>
+<dt>O que pode acontecer</dt><dd><strong>Demonstrado:</strong> Confirmado pela leitura do código; não executado.<br><strong>Potencial:</strong> Acesso que sobrevive à troca de senha e à verificação em duas etapas, ou bloqueio da conta da vítima.</dd>
+<dt>Por que recebeu este nível</dt><dd>MÉDIA: exige uma sessão já obtida. Não é BAIXA porque cria persistência e desvia de controles futuros. Sobe junto com AUD-002 sem correção. Cai quando houver reautenticação e a lista de chaves de acesso ficar visível para o dono da conta.</dd>
+<dt>Como corrigir</dt><dd>Pedir a senha atual (ou guardar um &#x27;reautenticadoEm&#x27; de menos de 10 minutos) em confirmarDuasEtapas, finalizarCadastroDeChave, removerChave, desativarDuasEtapas e salvarEmail. Depois de cadastrar uma chave, incrementar a versão da sessão (AUD-004) e registrar o evento.</dd>
+<dt>Como confirmar a correção</dt><dd>Teste: finalizarCadastroDeChave sem senha recente → erro; com a senha confirmada há 2 minutos → sucesso.</dd>
+</dl>
+<h4>Detalhes técnicos</h4>
+<p><strong>Evidência:</strong> conta/actions.ts:97-104 (confirmarDuasEtapas) e 124-133 (finalizarCadastroDeChave): apenas <code>exigirUsuario()</code>; login/actions.ts:97: &#x27;Chave de acesso já vale como duas etapas&#x27;.</p>
+<p><strong>Causa-raiz:</strong> Ausência de reautenticação para mudanças de credencial.</p>
+<pre>if (!(await senhaDoUsuarioConfere(usuario.id, String(formData.get(&quot;atual&quot;) ?? &quot;&quot;)))) return { erro: &quot;Confirme a sua senha.&quot; };</pre>
+<p><strong>Risco residual:</strong> Baixo.</p>
+</section><section class="achado" id="AUD-006">
+<h3><span class="tag" style="background:#b45309">MÉDIA</span> AUD-006 — Bônus &#x27;só o mestre&#x27; e limites da ficha são aplicados só na tela</h3>
+<table class="meta"><tr><th>Status</th><td>CONFIRMADO · confiança alta</td><th>Prazo</th><td>MÉDIO (até 30 dias)</td></tr>
+<tr><th>Onde</th><td colspan="3"><code>site/src/components/ficha/FichaVisual.tsx:610,719 (bonusTravado na interface) × site/src/app/(app)/personagens/actions.ts:52-69 (salvarPersonagem) e site/src/lib/personagens/validacao.ts (esquemaValores)</code></td></tr>
+<tr><th>CWE</th><td>CWE-602 (Client-Side Enforcement of Server-Side Security)</td><th>OWASP</th><td>A01 Broken Access Control; A06 Insecure Design<br>API3 Broken Object Property Level Authorization</td></tr>
+<tr><th>ASVS</th><td>V2 Validation and Business Logic / V8 Authorization (requisito exato não verificado)</td><th>Responsável</th><td>Backend / fichas</td></tr>
+<tr><th>CVSS v4.0</th><td colspan="3"><code class="vetor">CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:L/VA:N/SC:N/SI:L/SA:N (vetor proposto)</code></td></tr></table>
+<h4>Entenda a brecha</h4>
+<dl>
+<dt>O que encontramos</dt><dd>O jogador não vê o campo de bônus travado como editável, mas o servidor aceita qualquer valor para <code>&lt;atributo&gt;__bonus</code> vindo do dono da ficha.</dd>
+<dt>Como deveria funcionar</dt><dd>O servidor deveria saber quem é o mestre e recusar, para o jogador, as chaves de bônus dos blocos marcados com &#x27;bonusSoMestre&#x27;. Também deveria limitar os valores ao mínimo e máximo do sistema.</dd>
+<dt>O que está acontecendo</dt><dd>A trava existe só em FichaVisual (<code>bonusTravado={travado || (bloco.bonusSoMestre &amp;&amp; !mestre)}</code>). salvarPersonagem valida apenas o formato dos valores (texto ou número, chaves válidas) e mescla tudo, sem consultar a definição do sistema nem o papel.</dd>
+<dt>Por que isso é uma brecha</dt><dd>Tudo que está no navegador pode ser mudado pelo usuário: basta chamar a ação do servidor pelo DevTools com outro valor. Como o combate calcula os totais no servidor a partir desses valores, um bônus forjado entra nas rolagens oficiais da mesa.<div class="cadeia">Valor <code>forca__bonus: 50</code> enviado pelo jogador → salvarPersonagem só confere o formato → valor gravado → calcularFicha soma o bônus → rolagens do combate com +50.</div></dd>
+<dt>Como alguém poderia abusar</dt><dd>Um jogador aumenta o próprio bônus de atributo pelo console do navegador antes de uma luta.</dd>
+<dt>O que pode acontecer</dt><dd><strong>Demonstrado:</strong> Confirmado pela leitura: não existe referência a bonusSoMestre no servidor (grep só encontra a interface e a definição).<br><strong>Potencial:</strong> Integridade do jogo: atributos e bônus trapaceados, sem efeito em contas ou dados de outras pessoas.</dd>
+<dt>Por que recebeu este nível</dt><dd>MÉDIA pelo impacto direto na regra central do site (o mestre controla os bônus) e por ser trivial de explorar. Não é ALTA porque não expõe dados nem contas. Cai para BAIXA se o grupo considerar trapaça aceitável. Sobe se algum valor da ficha passar a controlar permissões.</dd>
+<dt>Como corrigir</dt><dd>Em salvarPersonagem: carregar o sistema, calcular o papel (já existe em personagemEditavel) e, se o usuário não for mestre, remover ou recusar as chaves <code>${chave}__bonus</code> dos blocos com bonusSoMestre. Prender números em min/max dos blocos. Escrever essa lógica numa função pura (por exemplo, em lib/personagens/) com testes.</dd>
+<dt>Como confirmar a correção</dt><dd>Teste: o dono-jogador envia forca__bonus → recusado ou ignorado; o mestre da mesa envia → aceito; um atributo acima do max → preso no limite.</dd>
+</dl>
+<h4>Detalhes técnicos</h4>
+<p><strong>Evidência:</strong> grep &#x27;bonusSoMestre&#x27; → somente definicao.ts, EditoresRegras.tsx e FichaVisual.tsx; actions.ts:60 <code>valores: { ...personagem.valores, ...lida.data.valores }</code>.</p>
+<p><strong>Causa-raiz:</strong> Regra de negócio implementada só no cliente.</p>
+<pre>const valores = filtrarValoresPorPapel(sistema.definicao, lida.data.valores, { mestre });</pre>
+<p><strong>Risco residual:</strong> Baixo.</p>
+</section><section class="achado" id="AUD-007">
+<h3><span class="tag" style="background:#b45309">MÉDIA</span> AUD-007 — Sem backup do banco local; segredos de 2FA guardados em texto puro no disco</h3>
+<table class="meta"><tr><th>Status</th><td>CONFIRMADO · confiança média</td><th>Prazo</th><td>CURTO (até 7 dias)</td></tr>
+<tr><th>Onde</th><td colspan="3"><code>site/src/lib/db/index.ts (BANCO_LOCAL=1); site/.dados-dev/banco.json; ferramentas/hospedar.ps1:31</code></td></tr>
+<tr><th>CWE</th><td>CWE-312 (Cleartext Storage of Sensitive Information) para os segredos TOTP; ausência de backup (operacional)</td><th>OWASP</th><td>A02 Security Misconfiguration; A04 Cryptographic Failures<br>—</td></tr>
+<tr><th>ASVS</th><td>V14 Data Protection / V11 Cryptography (requisito exato não verificado)</td><th>Responsável</th><td>Dono do site / operação</td></tr>
+<tr><th>CVSS v4.0</th><td colspan="3"><code class="vetor">N/A (risco operacional e de disponibilidade)</code></td></tr></table>
+<h4>Entenda a brecha</h4>
+<dl>
+<dt>O que encontramos</dt><dd>Com o site hospedado no PC, todas as fichas, mesas, mapas e contas ficam num único arquivo banco.json, sem cópia automática. Ali também ficam os segredos dos apps autenticadores, em texto puro.</dd>
+<dt>Como deveria funcionar</dt><dd>Deveria haver cópias periódicas, de preferência diárias e guardadas fora do disco principal, com um teste de restauração. Os segredos de 2FA deveriam ser cifrados com uma chave guardada fora do banco.</dd>
+<dt>O que está acontecendo</dt><dd>Não foi encontrado no repositório nenhum mecanismo de backup. O script de hospedagem só liga o servidor. totpSegredo é gravado como foi gerado. A senha própria usa scrypt, o que está correto.</dd>
+<dt>Por que isso é uma brecha</dt><dd>Um arquivo corrompido (por exemplo, o PC desligado no meio de uma gravação), um disco com defeito ou um engano apagam a campanha inteira. Quem copiar o arquivo leva junto o segundo fator de todos.<div class="cadeia">Arquivo único → falha ou exclusão → nenhuma cópia → perda total. Ou: cópia do arquivo → segredos TOTP legíveis → segunda etapa de todos anulada.</div></dd>
+<dt>Como alguém poderia abusar</dt><dd>Não é preciso um atacante: uma queda de energia durante a gravação já basta. Num PC compartilhado, outra pessoa pode copiar o arquivo.</dd>
+<dt>O que pode acontecer</dt><dd><strong>Demonstrado:</strong> Ausência de backup confirmada no repositório. Não foi verificado se existe backup externo no PC (por exemplo, OneDrive).<br><strong>Potencial:</strong> Perda de todos os dados do grupo e exposição dos segundos fatores.</dd>
+<dt>Por que recebeu este nível</dt><dd>MÉDIA: o impacto é alto (perda total), mas depende de falha ou de acesso físico, e o arquivo não é exposto pela rede. Cai para BAIXA com backup diário testado. Sobe se o PC for compartilhado.</dd>
+<dt>Como corrigir</dt><dd>Ao iniciar o hospedar.ps1, copiar banco.json para backups\banco-AAAA-MM-DD.json e manter os últimos 14. Opcionalmente, agendar uma cópia para outro disco. Cifrar totpSegredo com AES-256-GCM usando uma chave derivada de um segredo próprio do ambiente (não o banco). Ligar o servidor só em 127.0.0.1 (<code>next start -H 127.0.0.1</code>), porque o túnel já acessa o site localmente.</dd>
+<dt>Como confirmar a correção</dt><dd>Restaurar uma cópia num diretório de teste e entrar no site. Ler banco.json e confirmar que totpSegredo não aparece legível.</dd>
+</dl>
+<h4>Detalhes técnicos</h4>
+<p><strong>Evidência:</strong> hospedar.ps1:31 inicia <code>next start -p 3000</code> sem -H (escuta em todas as interfaces) e sem passo de cópia; tipos/segurança guardam totpSegredo como texto.</p>
+<p><strong>Causa-raiz:</strong> Hospedagem local sem plano de continuidade nem cifragem de segredos.</p>
+<pre>Copy-Item .dados-dev\banco.json (&quot;backups\banco-&quot; + (Get-Date -Format yyyy-MM-dd) + &quot;.json&quot;)</pre>
+<p><strong>Risco residual:</strong> Baixo.</p>
+</section><section class="achado" id="AUD-008">
+<h3><span class="tag" style="background:#1d4ed8">BAIXA</span> AUD-008 — Origens aceitas pelas ações do servidor incluem qualquer túnel *.trycloudflare.com</h3>
+<table class="meta"><tr><th>Status</th><td>PROVÁVEL · confiança baixa</td><th>Prazo</th><td>MÉDIO (até 30 dias)</td></tr>
+<tr><th>Onde</th><td colspan="3"><code>site/next.config.ts:11 (experimental.serverActions.allowedOrigins)</code></td></tr>
+<tr><th>CWE</th><td>CWE-352 (Cross-Site Request Forgery)</td><th>OWASP</th><td>A02 Security Misconfiguration; A01<br>API8 Security Misconfiguration</td></tr>
+<tr><th>ASVS</th><td>V3 Web Frontend Security / V4 API and Web Service (requisito exato não verificado)</td><th>Responsável</th><td>Backend / configuração</td></tr>
+<tr><th>CVSS v4.0</th><td colspan="3"><code class="vetor">CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:A/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N (vetor proposto)</code></td></tr></table>
+<h4>Entenda a brecha</h4>
+<dl>
+<dt>O que encontramos</dt><dd>A lista de origens confiáveis para as ações do servidor aceita qualquer subdomínio de trycloudflare.com, e qualquer pessoa consegue criar um desses de graça.</dd>
+<dt>Como deveria funcionar</dt><dd>Só o endereço do próprio site deveria ser aceito como origem.</dd>
+<dt>O que está acontecendo</dt><dd>O Next.js confere o cabeçalho Origin das ações do servidor como proteção contra CSRF (Cross-Site Request Forgery: outro site faz o seu navegador agir no site em que você está logado). O curinga amplia essa lista para túneis de terceiros.</dd>
+<dt>Por que isso é uma brecha</dt><dd>Se trycloudflare.com não estiver na Public Suffix List, dois túneis contam como o &#x27;mesmo site&#x27; para o navegador. Nesse caso o cookie SameSite=Lax é enviado e a origem é aceita, e uma página de outro túnel poderia disparar ações na conta do visitante. Se estiver na lista, o cookie Lax não vai em POST entre sites e o ataque falha.<div class="cadeia">Página em outro túnel → POST de ação do servidor com Origin aceito pelo curinga → cookie de sessão enviado (só se for &#x27;mesmo site&#x27;) → ação executada como a vítima.</div></dd>
+<dt>Como alguém poderia abusar</dt><dd>Um link enviado no grupo abre uma página num túnel de terceiro que tenta mover tokens ou apagar um personagem do visitante.</dd>
+<dt>O que pode acontecer</dt><dd><strong>Demonstrado:</strong> Não demonstrado. A configuração foi confirmada; a situação de trycloudflare.com na Public Suffix List não foi verificada (sem acesso à rede autorizado).<br><strong>Potencial:</strong> Ações indesejadas na conta de quem abriu o link.</dd>
+<dt>Por que recebeu este nível</dt><dd>BAIXA: depende de uma condição não verificada, de a vítima abrir um link e de o atacante conhecer os ids de ações e objetos. Sobe para MÉDIA se a lista não contiver trycloudflare.com. Some com um host fixo.</dd>
+<dt>Como corrigir</dt><dd>Trocar o curinga pelo host exato: usar um túnel com nome (domínio próprio, endereço fixo) ou ler o host de uma variável de ambiente no next.config.ts, por exemplo <code>allowedOrigins: process.env.SITE_HOST ? [process.env.SITE_HOST] : []</code>, e preencher a variável no hospedar.ps1. Confirmar com teste que a configuração é lida no <code>next start</code>.</dd>
+<dt>Como confirmar a correção</dt><dd>Teste dinâmico local: um POST de ação do servidor com Origin https://outro.trycloudflare.com deve ser rejeitado.</dd>
+</dl>
+<h4>Detalhes técnicos</h4>
+<p><strong>Evidência:</strong> next.config.ts:11 → <code>allowedOrigins: [&quot;*.trycloudflare.com&quot;]</code>; sessao.ts:42 <code>sameSite: &quot;lax&quot;</code>.</p>
+<p><strong>Causa-raiz:</strong> Allowlist de origem com curinga sobre um domínio compartilhado.</p>
+<pre>allowedOrigins: process.env.SITE_HOST ? [process.env.SITE_HOST] : [],</pre>
+<p><strong>Risco residual:</strong> Baixo.</p>
+</section><section class="achado" id="AUD-009">
+<h3><span class="tag" style="background:#1d4ed8">BAIXA</span> AUD-009 — Sem cabeçalhos de segurança (CSP, proteção contra iframe, nosniff, Referrer-Policy)</h3>
+<table class="meta"><tr><th>Status</th><td>CONFIRMADO · confiança alta</td><th>Prazo</th><td>MÉDIO (até 30 dias)</td></tr>
+<tr><th>Onde</th><td colspan="3"><code>site/next.config.ts (sem headers()); nenhum cabeçalho definido em site/src/proxy.ts</code></td></tr>
+<tr><th>CWE</th><td>CWE-1021 (Improper Restriction of Rendered UI Layers); CWE-693 (Protection Mechanism Failure)</td><th>OWASP</th><td>A02 Security Misconfiguration<br>API8 Security Misconfiguration</td></tr>
+<tr><th>ASVS</th><td>V3 Web Frontend Security (requisito exato não verificado)</td><th>Responsável</th><td>Frontend / configuração</td></tr>
+<tr><th>CVSS v4.0</th><td colspan="3"><code class="vetor">CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:A/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N (vetor proposto)</code></td></tr></table>
+<h4>Entenda a brecha</h4>
+<dl>
+<dt>O que encontramos</dt><dd>O site não manda os cabeçalhos que dizem ao navegador &#x27;não me coloque dentro de outro site&#x27;, &#x27;só rode os meus scripts&#x27; e &#x27;não adivinhe o tipo de arquivo&#x27;.</dd>
+<dt>Como deveria funcionar</dt><dd>As respostas deveriam incluir Content-Security-Policy com frame-ancestors &#x27;none&#x27;, X-Content-Type-Options: nosniff, Referrer-Policy: same-origin, Permissions-Policy, e desligar o X-Powered-By.</dd>
+<dt>O que está acontecendo</dt><dd>O next.config.ts não define headers() e o proxy.ts só redireciona para o login.</dd>
+<dt>Por que isso é uma brecha</dt><dd>Sem frame-ancestors, outro site pode carregar o seu mapa num iframe invisível e induzir cliques (clickjacking). Sem CSP, um XSS futuro (hoje não encontrado) teria efeito total.<div class="cadeia">Página externa → iframe do site logado → clique induzido → ação do mapa ou do combate executada.</div></dd>
+<dt>Como alguém poderia abusar</dt><dd>Uma página com um botão &#x27;clique para ganhar&#x27; por cima do botão de apagar desenho do mapa.</dd>
+<dt>O que pode acontecer</dt><dd><strong>Demonstrado:</strong> Ausência dos cabeçalhos confirmada no código; as respostas reais não foram observadas.<br><strong>Potencial:</strong> Cliques induzidos e menos defesa em profundidade contra XSS.</dd>
+<dt>Por que recebeu este nível</dt><dd>BAIXA: é defesa em profundidade. Não foi encontrado XSS e o clickjacking exige interação e preparo. Sobe se um XSS for encontrado.</dd>
+<dt>Como corrigir</dt><dd>Adicionar <code>poweredByHeader: false</code> e <code>async headers()</code> no next.config.ts com frame-ancestors &#x27;none&#x27;, nosniff, Referrer-Policy e uma CSP. Com Cache Components ligado, começar em Report-Only. Imagens precisam de <code>img-src &#x27;self&#x27; data: https:</code>.</dd>
+<dt>Como confirmar a correção</dt><dd>Abrir o site num iframe de teste local → bloqueado. Conferir os cabeçalhos com curl -I no localhost.</dd>
+</dl>
+<h4>Detalhes técnicos</h4>
+<p><strong>Evidência:</strong> next.config.ts:3-23 não possui <code>headers</code> nem <code>poweredByHeader</code>.</p>
+<p><strong>Causa-raiz:</strong> Configuração padrão do framework.</p>
+<pre>poweredByHeader: false,
+async headers() { return [{ source: &quot;/:path*&quot;, headers: [
+  { key: &quot;Content-Security-Policy&quot;, value: &quot;frame-ancestors &#x27;none&#x27;&quot; },
+  { key: &quot;X-Content-Type-Options&quot;, value: &quot;nosniff&quot; },
+  { key: &quot;Referrer-Policy&quot;, value: &quot;same-origin&quot; } ] }]; }</pre>
+<p><strong>Risco residual:</strong> Baixo.</p>
+</section><section class="achado" id="AUD-010">
+<h3><span class="tag" style="background:#1d4ed8">BAIXA</span> AUD-010 — Imagens por link https externo revelam o IP de quem abre a ficha ou a mesa</h3>
+<table class="meta"><tr><th>Status</th><td>CONFIRMADO · confiança alta</td><th>Prazo</th><td>ESTRATÉGICO (até 90 dias)</td></tr>
+<tr><th>Onde</th><td colspan="3"><code>site/src/lib/personagens/validacao.ts:106-112 (esquemaRetrato); site/src/app/(app)/conta/actions.ts:27-35 (avatarUrl); site/src/lib/mesas/mapa.ts:24-27,98</code></td></tr>
+<tr><th>CWE</th><td>CWE-359 (Exposure of Private Personal Information to an Unauthorized Actor)</td><th>OWASP</th><td>A06 Insecure Design<br>API10 Unsafe Consumption of APIs (parcial)</td></tr>
+<tr><th>ASVS</th><td>V14 Data Protection (requisito exato não verificado)</td><th>Responsável</th><td>Frontend / produto</td></tr>
+<tr><th>CVSS v4.0</th><td colspan="3"><code class="vetor">CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:P/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N (vetor proposto)</code></td></tr></table>
+<h4>Entenda a brecha</h4>
+<dl>
+<dt>O que encontramos</dt><dd>Avatares, retratos, banners e imagens de token aceitam qualquer link https, e o navegador de quem vê a página busca a imagem direto nesse servidor externo.</dd>
+<dt>Como deveria funcionar</dt><dd>Imagens de terceiros deveriam ser enviadas como arquivo (o site já reduz e guarda como data:) ou passar por um servidor intermediário do próprio site.</dd>
+<dt>O que está acontecendo</dt><dd>Os esquemas aceitam <code>^https://\S+$</code> ou data:image/(webp|png|jpeg). SVG e javascript: são recusados, o que está correto.</dd>
+<dt>Por que isso é uma brecha</dt><dd>O dono do servidor externo vê o IP, o horário e o navegador de cada amigo que abre a mesa, o que dá para descobrir a localização aproximada de cada um.<div class="cadeia">Link de imagem controlado → gravado → mostrado aos outros → navegadores buscam no servidor externo → registro dos IPs.</div></dd>
+<dt>Como alguém poderia abusar</dt><dd>Um participante põe no token um link de imagem do próprio servidor e descobre a cidade de cada jogador.</dd>
+<dt>O que pode acontecer</dt><dd><strong>Demonstrado:</strong> Validação confirmada pela leitura.<br><strong>Potencial:</strong> Exposição de IP e de hábitos de acesso dentro do grupo.</dd>
+<dt>Por que recebeu este nível</dt><dd>BAIXA: o atacante precisa ser do grupo e o dado exposto é limitado. Sobe se a mesa tiver visitantes de fora do grupo.</dd>
+<dt>Como corrigir</dt><dd>Aceitar só data: (upload) ou adicionar <code>referrerPolicy=&quot;no-referrer&quot;</code> nas &lt;img&gt;/&lt;image&gt; e avisar na interface que links externos revelam o IP. A longo prazo, um proxy de imagens.</dd>
+<dt>Como confirmar a correção</dt><dd>Teste de esquema: um https:// externo deve ser recusado, ou a interface deve mostrar o aviso.</dd>
+</dl>
+<h4>Detalhes técnicos</h4>
+<p><strong>Evidência:</strong> validacao.ts:110 → <code>/^https:\/\/\S+$/.test(v) || /^data:image\/(webp|png|jpeg);base64,.../</code>.</p>
+<p><strong>Causa-raiz:</strong> Conteúdo de terceiros carregado diretamente pelo navegador dos outros usuários.</p>
+<pre>&lt;img src={url} referrerPolicy=&quot;no-referrer&quot; /&gt;</pre>
+<p><strong>Risco residual:</strong> Baixo.</p>
+</section><section class="achado" id="AUD-011">
+<h3><span class="tag" style="background:#1d4ed8">BAIXA</span> AUD-011 — Histórico de rolagens aceita resultados de dados enviados pelo navegador</h3>
+<table class="meta"><tr><th>Status</th><td>CONFIRMADO · confiança alta</td><th>Prazo</th><td>ESTRATÉGICO (até 90 dias)</td></tr>
+<tr><th>Onde</th><td colspan="3"><code>site/src/app/(app)/rolagens/actions.ts:20-40 (registrarRolagem)</code></td></tr>
+<tr><th>CWE</th><td>CWE-602 (Client-Side Enforcement of Server-Side Security)</td><th>OWASP</th><td>A08 Software or Data Integrity Failures<br>API6 Unrestricted Access to Sensitive Business Flows</td></tr>
+<tr><th>ASVS</th><td>V2 Validation and Business Logic (requisito exato não verificado)</td><th>Responsável</th><td>Backend / rolagens</td></tr>
+<tr><th>CVSS v4.0</th><td colspan="3"><code class="vetor">CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N (vetor proposto)</code></td></tr></table>
+<h4>Entenda a brecha</h4>
+<dl>
+<dt>O que encontramos</dt><dd>As rolagens feitas na ficha fora do mapa são sorteadas no navegador, e o servidor só grava o resultado que recebe.</dd>
+<dt>Como deveria funcionar</dt><dd>O servidor deveria sortear os dados (como já faz no combate) e gravar o resultado que ele mesmo calculou.</dd>
+<dt>O que está acontecendo</dt><dd>registrarRolagem confere apenas a coerência (cada dado entre 1 e o número de lados, o escolhido presente na lista), mas não a origem.</dd>
+<dt>Por que isso é uma brecha</dt><dd>Pelo console, um jogador pode registrar só 20 naturais. As estatísticas e o histórico passam a mostrar sorte falsa.<div class="cadeia">Resultado inventado → passa na validação de coerência → gravado em nome do usuário → estatísticas falsas.</div></dd>
+<dt>Como alguém poderia abusar</dt><dd>Registrar uma sequência de críticos para &#x27;provar&#x27; sorte ao grupo.</dd>
+<dt>O que pode acontecer</dt><dd><strong>Demonstrado:</strong> Confirmado pela leitura.<br><strong>Potencial:</strong> Integridade do histórico e das estatísticas; o combate não é afetado, porque é sorteado no servidor.</dd>
+<dt>Por que recebeu este nível</dt><dd>BAIXA: afeta só o histórico, não contas nem o combate oficial. Sobe se o histórico passar a ser usado para decidir algo no jogo.</dd>
+<dt>Como corrigir</dt><dd>Mover o sorteio para a ação do servidor, que recebe a expressão e não o resultado, reutilizando o resolvedor de lib/dados.</dd>
+<dt>Como confirmar a correção</dt><dd>Teste: chamar a ação com um resultado pronto → recusado.</dd>
+</dl>
+<h4>Detalhes técnicos</h4>
+<p><strong>Evidência:</strong> rolagens/actions.ts:24 <code>.refine((r) =&gt; r.dados.every((d) =&gt; d &gt;= 1 &amp;&amp; d &lt;= r.lados) ...)</code> seguido de <code>db.registrarRolagem({...r, usuarioId})</code>.</p>
+<p><strong>Causa-raiz:</strong> Fonte da verdade no cliente.</p>
+<pre>const r = rolarNoServidor(expressaoValidada);</pre>
+<p><strong>Risco residual:</strong> Baixo.</p>
+</section><section class="achado" id="AUD-012">
+<h3><span class="tag" style="background:#1d4ed8">BAIXA</span> AUD-012 — Chave de acesso usa o endereço informado pelo cabeçalho Host quando SITE_URL está vazia (configuração atual do PC)</h3>
+<table class="meta"><tr><th>Status</th><td>CONFIRMADO · confiança média</td><th>Prazo</th><td>MÉDIO (até 30 dias)</td></tr>
+<tr><th>Onde</th><td colspan="3"><code>site/src/lib/auth/webauthn.ts:150-159 (origemEsperada); site/.env.production.local (SITE_URL vazio — só o tamanho foi verificado)</code></td></tr>
+<tr><th>CWE</th><td>CWE-346 (Origin Validation Error)</td><th>OWASP</th><td>A02 Security Misconfiguration; A07<br>API8 Security Misconfiguration</td></tr>
+<tr><th>ASVS</th><td>V6 Authentication (requisito exato não verificado)</td><th>Responsável</th><td>Backend / autenticação</td></tr>
+<tr><th>CVSS v4.0</th><td colspan="3"><code class="vetor">N/A (defesa em profundidade)</code></td></tr></table>
+<h4>Entenda a brecha</h4>
+<dl>
+<dt>O que encontramos</dt><dd>Sem SITE_URL, o site deduz o próprio domínio a partir dos cabeçalhos X-Forwarded-Host/Host do pedido para conferir as chaves de acesso.</dd>
+<dt>Como deveria funcionar</dt><dd>O domínio esperado deveria ser fixo e configurado, nunca vindo do pedido.</dd>
+<dt>O que está acontecendo</dt><dd>Na hospedagem local, SITE_URL está vazia (tamanho 0). O endereço do túnel gratuito muda toda vez que o site é ligado, então as chaves de acesso cadastradas param de funcionar na próxima vez.</dd>
+<dt>Por que isso é uma brecha</dt><dd>Um valor que deveria ser fixo passa a depender de dado controlável pelo pedido. Hoje o abuso é limitado, porque a chave privada fica presa ao domínio em que foi cadastrada, mas a proteção contra phishing das chaves fica mais fraca de forma desnecessária. Também há um efeito prático: todas as chaves de acesso ficam inutilizáveis a cada novo endereço.<div class="cadeia">Cabeçalho do pedido → rpID e origem esperados → validação da assinatura feita contra um valor controlável.</div></dd>
+<dt>Como alguém poderia abusar</dt><dd>Não foi identificado um abuso direto que aproveite isso; o risco é de defesa em profundidade.</dd>
+<dt>O que pode acontecer</dt><dd><strong>Demonstrado:</strong> Código e configuração confirmados.<br><strong>Potencial:</strong> Phishing de chaves de acesso mais fácil se surgir outro erro; chaves quebradas a cada reinício.</dd>
+<dt>Por que recebeu este nível</dt><dd>BAIXA: nenhum caminho direto de exploração foi encontrado. Sobe se o servidor ficar atrás de um proxy que repasse X-Forwarded-Host do cliente sem filtrar.</dd>
+<dt>Como corrigir</dt><dd>Usar um endereço fixo (túnel com nome ou Vercel), preencher SITE_URL e tornar SITE_URL obrigatória quando NODE_ENV=production. Enquanto o endereço mudar, esconder o cadastro de chaves de acesso.</dd>
+<dt>Como confirmar a correção</dt><dd>Teste: com NODE_ENV=production e SITE_URL vazia, iniciar o cadastro de chave → erro claro.</dd>
+</dl>
+<h4>Detalhes técnicos</h4>
+<p><strong>Evidência:</strong> webauthn.ts:156 <code>const host = h.get(&quot;x-forwarded-host&quot;) ?? h.get(&quot;host&quot;) ?? &quot;localhost:3000&quot;;</code></p>
+<p><strong>Causa-raiz:</strong> Origem derivada de dado do pedido.</p>
+<pre>if (!process.env.SITE_URL &amp;&amp; process.env.NODE_ENV === &quot;production&quot;) throw new Error(&quot;Defina SITE_URL.&quot;);</pre>
+<p><strong>Risco residual:</strong> Baixo.</p>
+</section><section class="achado" id="AUD-013">
+<h3><span class="tag" style="background:#475569">INFORMATIVA</span> AUD-013 — Código de 6 dígitos pode ser reutilizado dentro da janela de validade</h3>
+<table class="meta"><tr><th>Status</th><td>CONFIRMADO · confiança alta</td><th>Prazo</th><td>ESTRATÉGICO (até 90 dias)</td></tr>
+<tr><th>Onde</th><td colspan="3"><code>site/src/lib/auth/totp.ts:35 (window: 1, sem registro do último código usado)</code></td></tr>
+<tr><th>CWE</th><td>CWE-294 (Authentication Bypass by Capture-replay)</td><th>OWASP</th><td>A07 Authentication Failures<br>API2</td></tr>
+<tr><th>ASVS</th><td>V6 Authentication (requisito exato não verificado)</td><th>Responsável</th><td>Backend / autenticação</td></tr>
+<tr><th>CVSS v4.0</th><td colspan="3"><code class="vetor">N/A</code></td></tr></table>
+<h4>Entenda a brecha</h4>
+<dl>
+<dt>O que encontramos</dt><dd>O mesmo código do autenticador vale por até cerca de 90 segundos e pode ser usado mais de uma vez.</dd>
+<dt>Como deveria funcionar</dt><dd>Cada código deveria valer uma única vez: o servidor guarda o último intervalo de tempo aceito e recusa repetições.</dd>
+<dt>O que está acontecendo</dt><dd>codigoTotpConfere valida com janela ±1 intervalo e não guarda nada.</dd>
+<dt>Por que isso é uma brecha</dt><dd>Quem vê o código por cima do seu ombro e já tem a sua senha consegue entrar em seguida. Na prática isso é menos relevante que AUD-001, que pula o código inteiro.<div class="cadeia">Código observado → reutilizado na janela → segunda etapa aceita.</div></dd>
+<dt>Como alguém poderia abusar</dt><dd>Alguém olhando a tela durante a sessão de jogo presencial.</dd>
+<dt>O que pode acontecer</dt><dd><strong>Demonstrado:</strong> Confirmado pela leitura.<br><strong>Potencial:</strong> Login indevido em uma janela curta.</dd>
+<dt>Por que recebeu este nível</dt><dd>INFORMATIVA: exige a senha, ver o código e agir em segundos. Passa a BAIXA depois que AUD-001 for corrigida, por virar o elo restante.</dd>
+<dt>Como corrigir</dt><dd>Guardar <code>totpUltimoPasso</code> em seguranca e recusar passos menores ou iguais a ele.</dd>
+<dt>Como confirmar a correção</dt><dd>Teste: o mesmo código duas vezes → a segunda é recusada.</dd>
+</dl>
+<h4>Detalhes técnicos</h4>
+<p><strong>Evidência:</strong> totp.ts:35 <code>validate({ token: limpo, window: 1 }) !== null</code>.</p>
+<p><strong>Causa-raiz:</strong> Ausência de controle de reutilização.</p>
+<pre>if (passo &lt;= seguranca.totpUltimoPasso) return false;</pre>
+<p><strong>Risco residual:</strong> Muito baixo.</p>
+</section><h2 id='positivos'>5. Controles positivos</h2><p>Só entra aqui o que tem evidência; o alcance de cada controle está descrito junto.</p>
+<p class='li'>- <strong>Privacidade das fichas aplicada no servidor.</strong> podeAbrirFicha (site/src/lib/mesas/permissoes.ts:30-37) é chamado na página /personagens/[id] (page.tsx:20), em salvarPersonagem e em lerFichaAoVivo (personagens/actions.ts:20-27). Só o dono e o mestre da mesa do personagem abrem a ficha, sem exceção para o dono do site. Coberto por testes em src/lib/mesas/mesas.test.ts (suíte com 113 testes passando em 26/11/2026).</p>
+<p class='li'>- <strong>Ações de mesa, mapa e combate com autorização por papel.</strong> exigirMestre em mesas/actions.ts:19-25. contexto() em mapa/actions.ts:40-42 exige podeVerMesa. No combate, só o dono do token ou o mestre agem e é preciso esperar a vez (mapa/actions.ts:162-165). As rolagens e fórmulas do combate são calculadas no servidor.</p>
+<p class='li'>- <strong>Proteção contra atribuição em massa.</strong> esquemaMudanca usa .strict() (validacao.ts:114-122): donoId, campanhaId e sistemaId não podem ser enviados pela ação de salvar a ficha.</p>
+<p class='li'>- <strong>Imagens limitadas a https ou data: de bitmap.</strong> Os esquemas recusam SVG, javascript: e data:text/html (validacao.ts:106-112, conta/actions.ts:27-35, mapa.ts:24-27).</p>
+<p class='li'>- <strong>Sem sinks de XSS com dado de usuário.</strong> O único dangerouslySetInnerHTML (PainelSeguranca.tsx:189) recebe um SVG de QR code gerado no servidor pela biblioteca qrcode, a partir do segredo TOTP. Não há eval nem new Function. As expressões de dados usam um analisador próprio (lib/dados).</p>
+<p class='li'>- <strong>Senhas próprias com scrypt e comparação em tempo constante.</strong> senha.ts:103-124 usa scrypt N=16384 com sal aleatório de 16 bytes e timingSafeEqual. A senha do grupo é comparada por hash SHA-256 com timingSafeEqual.</p>
+<p class='li'>- <strong>Token de sessão com algoritmo fixo e cookie protegido.</strong> jwtVerify com algorithms:[&#x27;HS256&#x27;] (recusa alg none e troca de algoritmo); SESSION_SECRET de 32 ou mais caracteres; cookie HttpOnly, Secure em produção e SameSite=Lax (sessao.ts:39-45). Atenção: ver AUD-001 sobre a falta de separação por finalidade.</p>
+<p class='li'>- <strong>Remoção de usuário revoga o acesso na hora.</strong> usuarioAtual busca o usuário no banco a cada pedido (dal.ts:64-68).</p>
+<p class='li'>- <strong>Segredos fora do git e diferentes entre desenvolvimento e produção.</strong> git log -p de todos os commits não tem atribuições de SESSION_SECRET, SENHA_GRUPO ou chaves do Supabase (0 ocorrências). .env* e .dados-dev/ estão no .gitignore. Comparando só por hash: a senha do grupo de produção (27 caracteres) é diferente da de desenvolvimento, e SESSION_SECRET também.</p>
+<p class='li'>- <strong>Falha segura com senha do grupo fraca em produção.</strong> senha.ts:93-95 recusa o login quando SENHA_GRUPO tem menos de 10 caracteres em NODE_ENV=production.</p>
+<p class='li'>- <strong>Sem superfície de SSRF.</strong> Não há fetch() no código do servidor em site/src; o servidor não busca URLs enviadas por usuários.</p><h2 id='roteiro'>6. Roteiro de correção</h2><table><thead><tr><th>Ordem</th><th>Achado</th><th>Prazo</th><th>Esforço</th><th>Responsável</th><th>Teste de aceitação</th></tr></thead><tbody><tr><td>1</td><td>AUD-001 — Cookie da etapa intermediária do login vira sessão completa (pula a verificação em duas etapas)</td><td>URGENTE (24–48h)</td><td>pequeno (1 h)</td><td>Backend / autenticação</td><td>Teste unitário: o token de gravarTemporario(&#x27;pre_sessao&#x27;) deve dar null em lerToken; o de desafio_chave também; o de criarSessao deve funcionar. Teste manual: copiar pre_sessao para &#x27;sessao&#x27; deve levar ao /login.</td></tr><tr><td>2</td><td>AUD-002 — Senha do grupo autentica como qualquer usuário sem senha própria, inclusive o dono</td><td>CURTO (até 7 dias)</td><td>médio (meio dia)</td><td>Dono do site / produto</td><td>Teste: o dono com senhaHash nulo não consegue entrar com SENHA_GRUPO em NODE_ENV=production. Um usuário sem senha própria que entra com a senha do grupo é redirecionado para /conta e não consegue chamar outras ações até criar a sua.</td></tr><tr><td>3</td><td>AUD-005 — Ativar 2FA, cadastrar chave de acesso e mudar e-mail não pedem a senha de novo</td><td>CURTO (até 7 dias)</td><td>pequeno</td><td>Backend / autenticação</td><td>Teste: finalizarCadastroDeChave sem senha recente → erro; com a senha confirmada há 2 minutos → sucesso.</td></tr><tr><td>4</td><td>AUD-003 — Limite de tentativas de login usa o IP informado pelo próprio cliente</td><td>CURTO (até 7 dias)</td><td>pequeno</td><td>Backend / autenticação</td><td>Teste: 9 tentativas erradas com X-Forwarded-For diferentes e o mesmo cf-connecting-ip → a 9ª deve ser bloqueada. 11 erros para o mesmo nome vindos de IPs diferentes → bloqueado.</td></tr><tr><td>5</td><td>AUD-007 — Sem backup do banco local; segredos de 2FA guardados em texto puro no disco</td><td>CURTO (até 7 dias)</td><td>pequeno</td><td>Dono do site / operação</td><td>Restaurar uma cópia num diretório de teste e entrar no site. Ler banco.json e confirmar que totpSegredo não aparece legível.</td></tr><tr><td>6</td><td>AUD-004 — Sessões de 30 dias não podem ser revogadas (sair, trocar a senha ou redefinir não derruba outros aparelhos)</td><td>MÉDIO (até 30 dias)</td><td>médio</td><td>Backend / autenticação</td><td>Teste: sessão A criada → trocarSenha → token A rejeitado; token novo aceito.</td></tr><tr><td>7</td><td>AUD-006 — Bônus &#x27;só o mestre&#x27; e limites da ficha são aplicados só na tela</td><td>MÉDIO (até 30 dias)</td><td>médio</td><td>Backend / fichas</td><td>Teste: o dono-jogador envia forca__bonus → recusado ou ignorado; o mestre da mesa envia → aceito; um atributo acima do max → preso no limite.</td></tr><tr><td>8</td><td>AUD-008 — Origens aceitas pelas ações do servidor incluem qualquer túnel *.trycloudflare.com</td><td>MÉDIO (até 30 dias)</td><td>pequeno</td><td>Backend / configuração</td><td>Teste dinâmico local: um POST de ação do servidor com Origin https://outro.trycloudflare.com deve ser rejeitado.</td></tr><tr><td>9</td><td>AUD-009 — Sem cabeçalhos de segurança (CSP, proteção contra iframe, nosniff, Referrer-Policy)</td><td>MÉDIO (até 30 dias)</td><td>pequeno</td><td>Frontend / configuração</td><td>Abrir o site num iframe de teste local → bloqueado. Conferir os cabeçalhos com curl -I no localhost.</td></tr><tr><td>10</td><td>AUD-012 — Chave de acesso usa o endereço informado pelo cabeçalho Host quando SITE_URL está vazia (configuração atual do PC)</td><td>MÉDIO (até 30 dias)</td><td>pequeno</td><td>Backend / autenticação</td><td>Teste: com NODE_ENV=production e SITE_URL vazia, iniciar o cadastro de chave → erro claro.</td></tr><tr><td>11</td><td>AUD-013 — Código de 6 dígitos pode ser reutilizado dentro da janela de validade</td><td>ESTRATÉGICO (até 90 dias)</td><td>pequeno</td><td>Backend / autenticação</td><td>Teste: o mesmo código duas vezes → a segunda é recusada.</td></tr><tr><td>12</td><td>AUD-010 — Imagens por link https externo revelam o IP de quem abre a ficha ou a mesa</td><td>ESTRATÉGICO (até 90 dias)</td><td>pequeno</td><td>Frontend / produto</td><td>Teste de esquema: um https:// externo deve ser recusado, ou a interface deve mostrar o aviso.</td></tr><tr><td>13</td><td>AUD-011 — Histórico de rolagens aceita resultados de dados enviados pelo navegador</td><td>ESTRATÉGICO (até 90 dias)</td><td>médio</td><td>Backend / rolagens</td><td>Teste: chamar a ação com um resultado pronto → recusado.</td></tr></tbody></table>
+<h3>Correções rápidas (fazer hoje, sem código)</h3>
+<p class='li'>- O dono cria senha própria e ativa a verificação em duas etapas (só depois de corrigir AUD-001).</p>
+<p class='li'>- Cada amigo cria a sua senha própria no primeiro acesso.</p>
+<p class='li'>- Copiar <code>site/.dados-dev/banco.json</code> para outro lugar antes de cada sessão de jogo.</p>
+<h3>Estruturais</h3>
+<p class='li'>- Versão de sessão + reautenticação (AUD-004/005).</p>
+<p class='li'>- Regras da definição do sistema aplicadas no servidor (AUD-006/011).</p>
+<p class='li'>- Endereço fixo (túnel com nome ou Vercel) + SITE_URL obrigatória (AUD-008/012).</p>
+<p class='li'>- Log de eventos de segurança (login, falha, 2FA, chaves, ações do dono).</p><h2 id='limitacoes'>7. Limitações e itens não testados</h2><p class='li'>- <strong>Nenhum teste dinâmico.</strong> O site no túnel e o servidor local não foram acessados (modo STATIC_ONLY, sem alvo de teste informado). Os cabeçalhos reais, a checagem de Origin do Next.js e o comportamento da Cloudflare com X-Forwarded-For não foram observados.</p>
+<p class='li'>- <strong>Dependências (CVE) não escaneadas.</strong> npm audit e OSV-Scanner consultam serviços externos e enviariam a lista de dependências, o que não foi autorizado. O lockfile existe (site/package-lock.json). Também não foram consultados CISA KEV e EPSS.</p>
+<p class='li'>- <strong>Supabase não avaliado em execução.</strong> As migrações (RLS ligada e sem políticas, acesso só com a chave secreta no servidor) foram lidas, mas não testadas num projeto real.</p>
+<p class='li'>- <strong>Public Suffix List</strong> (trycloudflare.com) não verificada: afeta a severidade de AUD-008.</p>
+<p class='li'>- <strong>CI/CD:</strong> não existe pasta .github nem pipeline, então não se aplica. A branch protection do GitHub não foi verificada.</p>
+<p class='li'>- <strong>Logging:</strong> o projeto não registra eventos de segurança (login, falhas, 2FA, ações do dono). Isso é um risco, mas não virou um achado formal por falta de requisito confirmado.</p>
+<p class='li'>- <strong>Não aplicável:</strong> OAuth/OIDC, GraphQL, gRPC, WebSocket (o projeto consulta o servidor periodicamente), webhooks, SSRF no servidor, IA/RAG, app mobile nativo, WebRTC, containers/Kubernetes/IaC.</p>
+<p class='li'>- <strong>Backup externo</strong> (por exemplo, OneDrive) não verificado no PC.</p>
+<p class='li'>- <strong>Confiança resultante:</strong> média. Alta para os achados de código citados com linha; baixa para a exploração de AUD-003 e AUD-008 sem teste dinâmico.</p><h2 id='correcoes'>8. Correções aplicadas</h2><table><thead><tr><th>Achado</th><th>Situação</th><th>O que mudou</th><th>Como foi verificado</th></tr></thead><tbody><tr><td>AUD-001</td><td><strong>CORRIGIDO (não commitado)</strong></td><td>Novo <code>site/src/lib/auth/tokens.ts</code>: cada finalidade (sessao, pre_sessao, desafio_chave) tem chave própria derivada de SESSION_SECRET (HMAC-SHA256) e audiência própria. sessao.ts e temporarios.ts usam o módulo. Sessões no formato antigo deixam de valer (todos entram de novo uma vez).</td><td><code>tokens.test.ts</code> (5 testes): pre_sessao e desafio_chave recusados como sessão; token antigo, vencido e adulterado recusados. Servidor local: a sessão antiga foi mandada para /login.</td></tr><tr><td>AUD-002</td><td><strong>MITIGADO (não commitado)</strong></td><td>Em produção (ou com EXIGIR_SENHA_PROPRIA=1), <code>exigirUsuario</code> manda quem não tem senha própria para a nova tela <code>/criar-senha</code>; todas as páginas e ações ficam bloqueadas até criar a senha. &quot;Voltar para a senha do grupo&quot; fica escondido e recusado no servidor.</td><td>Servidor local com EXIGIR_SENHA_PROPRIA=1: login com a senha do grupo → /criar-senha; /personagens e /conta redirecionam para lá; confirmação diferente mostra erro.</td></tr></tbody></table>
+<p><strong>Risco residual de AUD-002:</strong> quem fizer o primeiro acesso de uma conta ainda sem senha pode criar a senha no lugar do dono dela. Para fechar isso: (1) você entra primeiro e cria a sua senha; (2) avise cada amigo para entrar logo; (3) se alguém não conseguir entrar, use Usuários → redefinir segurança e peça para a pessoa entrar de novo. Continuam abertos: AUD-003 a AUD-013.</p><h2 id='cobertura'>Apêndice A — Matriz de cobertura</h2><p>32/34 controles aplicáveis avaliados por revisão estática (2 não testados); 0 controles com teste dinâmico.</p><table class='cob'><thead><tr><th>ID</th><th>Domínio</th><th>Aplicável</th><th>Status</th><th>Achados</th><th>Limitação</th></tr></thead><tbody><tr><td>ASVS-V1</td><td>Encoding and Sanitization</td><td>sim</td><td>CONTROLE VALIDADO (parcial)</td><td></td><td>Sem teste dinâmico de XSS</td></tr><tr><td>ASVS-V2</td><td>Validation and Business Logic</td><td>sim</td><td>FALHA</td><td>AUD-006;AUD-011</td><td></td></tr><tr><td>ASVS-V3</td><td>Web Frontend Security</td><td>sim</td><td>FALHA</td><td>AUD-008;AUD-009</td><td>Cabeçalhos reais não observados</td></tr><tr><td>ASVS-V4</td><td>API and Web Service</td><td>sim</td><td>PARCIAL</td><td>AUD-008</td><td>Sem rotas REST/GraphQL</td></tr><tr><td>ASVS-V5</td><td>File Handling</td><td>sim</td><td>CONTROLE VALIDADO (parcial)</td><td>AUD-010</td><td>Sem upload de arquivo binário em disco</td></tr><tr><td>ASVS-V6</td><td>Authentication</td><td>sim</td><td>FALHA</td><td>AUD-001;AUD-002;AUD-003;AUD-005;AUD-012;AUD-013</td><td></td></tr><tr><td>ASVS-V7</td><td>Session Management</td><td>sim</td><td>FALHA</td><td>AUD-004</td><td></td></tr><tr><td>ASVS-V8</td><td>Authorization</td><td>sim</td><td>CONTROLE VALIDADO (parcial)</td><td>AUD-006</td><td>Sem teste dinâmico com contas A/B</td></tr><tr><td>ASVS-V9</td><td>Self-contained Tokens</td><td>sim</td><td>FALHA</td><td>AUD-001</td><td></td></tr><tr><td>ASVS-V10</td><td>OAuth and OIDC</td><td>não</td><td>NÃO APLICÁVEL</td><td></td><td></td></tr><tr><td>ASVS-V11</td><td>Cryptography</td><td>sim</td><td>PARCIAL</td><td>AUD-007</td><td></td></tr><tr><td>ASVS-V12</td><td>Secure Communication</td><td>sim</td><td>NÃO TESTADO</td><td>AUD-007</td><td>TLS da borda não observado</td></tr><tr><td>ASVS-V13</td><td>Configuration</td><td>sim</td><td>PARCIAL</td><td>AUD-008;AUD-009;AUD-012</td><td></td></tr><tr><td>ASVS-V14</td><td>Data Protection</td><td>sim</td><td>FALHA</td><td>AUD-007;AUD-010</td><td></td></tr><tr><td>ASVS-V15</td><td>Secure Coding and Architecture</td><td>sim</td><td>CONTROLE VALIDADO (parcial)</td><td></td><td>Dependências não escaneadas</td></tr><tr><td>ASVS-V16</td><td>Security Logging and Error Handling</td><td>sim</td><td>FALHA (observação)</td><td></td><td>Ver 07-limitations</td></tr><tr><td>ASVS-V17</td><td>WebRTC</td><td>não</td><td>NÃO APLICÁVEL</td><td></td><td></td></tr><tr><td>T10-A01</td><td>Broken Access Control</td><td>sim</td><td>PARCIAL</td><td>AUD-006</td><td></td></tr><tr><td>T10-A02</td><td>Security Misconfiguration</td><td>sim</td><td>FALHA</td><td>AUD-008;AUD-009;AUD-012</td><td></td></tr><tr><td>T10-A03</td><td>Software Supply Chain Failures</td><td>sim</td><td>NÃO TESTADO</td><td></td><td>SCA não executado (exige consulta externa)</td></tr><tr><td>T10-A04</td><td>Cryptographic Failures</td><td>sim</td><td>FALHA</td><td>AUD-007</td><td></td></tr><tr><td>T10-A05</td><td>Injection</td><td>sim</td><td>CONTROLE VALIDADO (parcial)</td><td></td><td>Supabase não implantado</td></tr><tr><td>T10-A06</td><td>Insecure Design</td><td>sim</td><td>FALHA</td><td>AUD-002;AUD-010</td><td></td></tr><tr><td>T10-A07</td><td>Authentication Failures</td><td>sim</td><td>FALHA</td><td>AUD-001;AUD-003;AUD-004;AUD-005</td><td></td></tr><tr><td>T10-A08</td><td>Software or Data Integrity Failures</td><td>sim</td><td>FALHA</td><td>AUD-011</td><td></td></tr><tr><td>T10-A09</td><td>Security Logging and Alerting Failures</td><td>sim</td><td>FALHA (observação)</td><td></td><td></td></tr><tr><td>T10-A10</td><td>Mishandling of Exceptional Conditions</td><td>sim</td><td>PARCIAL</td><td></td><td></td></tr><tr><td>API1</td><td>BOLA</td><td>sim</td><td>CONTROLE VALIDADO (parcial)</td><td></td><td>Sem teste dinâmico</td></tr><tr><td>API2</td><td>Broken Authentication</td><td>sim</td><td>FALHA</td><td>AUD-001;AUD-002;AUD-003</td><td></td></tr><tr><td>API3</td><td>BOPLA</td><td>sim</td><td>FALHA</td><td>AUD-006</td><td></td></tr><tr><td>API4</td><td>Unrestricted Resource Consumption</td><td>sim</td><td>PARCIAL</td><td>AUD-003</td><td>Sem teste de carga (proibido)</td></tr><tr><td>API5</td><td>BFLA</td><td>sim</td><td>CONTROLE VALIDADO (parcial)</td><td>AUD-002</td><td></td></tr><tr><td>API6</td><td>Sensitive Business Flows</td><td>sim</td><td>FALHA</td><td>AUD-011</td><td></td></tr><tr><td>API7</td><td>SSRF</td><td>não</td><td>NÃO APLICÁVEL</td><td></td><td></td></tr><tr><td>API8</td><td>Security Misconfiguration</td><td>sim</td><td>FALHA</td><td>AUD-008;AUD-009</td><td></td></tr><tr><td>API9</td><td>Improper Inventory Management</td><td>sim</td><td>CONTROLE VALIDADO (parcial)</td><td></td><td></td></tr><tr><td>API10</td><td>Unsafe Consumption of APIs</td><td>parcial</td><td>FALHA (baixa)</td><td>AUD-010</td><td></td></tr></tbody></table><h2 id='glossario'>Apêndice B — Glossário</h2><dl><dt>2FA / TOTP</dt><dd>Verificação em duas etapas com código de 6 dígitos do app autenticador.</dd><dt>Passkey / chave de acesso (WebAuthn)</dt><dd>Login com digital, rosto ou PIN do aparelho; a chave privada não sai do aparelho.</dd><dt>JWT</dt><dd>Bilhete assinado pelo servidor que diz quem você é; quem tem o segredo pode criá-lo.</dd><dt>CSRF</dt><dd>Outro site faz o seu navegador executar uma ação no site em que você está logado.</dd><dt>XSS</dt><dd>Script de outra pessoa rodando dentro do site, como se fosse do site.</dd><dt>Clickjacking</dt><dd>O site é carregado escondido dentro de outra página para induzir cliques.</dd><dt>SSRF</dt><dd>O servidor é induzido a buscar endereços internos ou de terceiros.</dd><dt>BOLA/IDOR</dt><dd>O servidor recebe o id de um objeto e não confere se ele pertence a quem pediu.</dd><dt>CVSS / CWE / ASVS</dt><dd>Escala de severidade técnica / catálogo de tipos de falha / padrão de verificação da OWASP.</dd></dl><h2 id='referencias'>Apêndice C — Referências</h2><p class='li'>OWASP ASVS 5.0 — owasp.org/www-project-application-security-verification-standard</p><p class='li'>OWASP Top 10:2025 — owasp.org/Top10</p><p class='li'>OWASP API Security Top 10:2023 — owasp.org/API-Security</p><p class='li'>MITRE CWE — cwe.mitre.org</p><p class='li'>NIST SP 800-63B-4 — pages.nist.gov/800-63-4</p><p class='li'>RFC 8725 — JSON Web Token Best Current Practices</p><p class='li'>Documentação da Cloudflare sobre X-Forwarded-For e CF-Connecting-IP (comportamento não testado nesta auditoria)</p></body></html>

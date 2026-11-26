@@ -1,35 +1,18 @@
 import "server-only";
-import { jwtVerify, SignJWT } from "jose";
 import { cookies } from "next/headers";
 import { NOME_COOKIE, type DadosSessao } from "./constantes";
+import { assinarToken, lerTokenDe } from "./tokens";
 
 const DURACAO_MS = 30 * 24 * 60 * 60 * 1000; // 30 dias
 
-function chave() {
-  const segredo = process.env.SESSION_SECRET;
-  if (!segredo || segredo.length < 32) {
-    throw new Error("SESSION_SECRET precisa estar configurada com pelo menos 32 caracteres.");
-  }
-  return new TextEncoder().encode(segredo);
-}
-
 export async function lerToken(token: string | undefined): Promise<DadosSessao | null> {
-  if (!token) return null;
-  try {
-    const { payload } = await jwtVerify(token, chave(), { algorithms: ["HS256"] });
-    return typeof payload.uid === "string" ? { uid: payload.uid } : null;
-  } catch {
-    return null;
-  }
+  const dados = await lerTokenDe("sessao", token);
+  return dados?.uid ? { uid: dados.uid } : null;
 }
 
 export async function criarSessao(uid: string) {
   const expira = new Date(Date.now() + DURACAO_MS);
-  const token = await new SignJWT({ uid })
-    .setProtectedHeader({ alg: "HS256" })
-    .setIssuedAt()
-    .setExpirationTime(expira)
-    .sign(chave());
+  const token = await assinarToken("sessao", { uid }, expira);
 
   (await cookies()).set(NOME_COOKIE, token, {
     httpOnly: true,

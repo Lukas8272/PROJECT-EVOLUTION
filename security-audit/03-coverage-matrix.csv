@@ -1,0 +1,38 @@
+control_id,domain,source_standard,source_requirement,applicable,asset,test_method,authorization_needed,status,evidence_reference,finding_id,limitation,reviewer_notes
+ASVS-V1,Encoding and Sanitization,OWASP ASVS 5.0,V1 (capítulo),sim,Interface React,revisão de código (sinks),não,CONTROLE VALIDADO (parcial),grep dangerouslySetInnerHTML/eval/innerHTML,,Sem teste dinâmico de XSS,Revisão estática; requisito ASVS exato não verificado
+ASVS-V2,Validation and Business Logic,OWASP ASVS 5.0,V2 (capítulo),sim,Ações do servidor,revisão de esquemas zod e regras,não,FALHA,personagens/actions.ts; rolagens/actions.ts,AUD-006;AUD-011,,Revisão estática; requisito ASVS exato não verificado
+ASVS-V3,Web Frontend Security,OWASP ASVS 5.0,V3 (capítulo),sim,next.config.ts,revisão de configuração,não,FALHA,next.config.ts,AUD-008;AUD-009,Cabeçalhos reais não observados,Revisão estática; requisito ASVS exato não verificado
+ASVS-V4,API and Web Service,OWASP ASVS 5.0,V4 (capítulo),sim,Server Actions,revisão de código,não,PARCIAL,actions.ts (todas),AUD-008,Sem rotas REST/GraphQL,Revisão estática; requisito ASVS exato não verificado
+ASVS-V5,File Handling,OWASP ASVS 5.0,V5 (capítulo),sim,Imagens data:/https,revisão de esquemas,não,CONTROLE VALIDADO (parcial),validacao.ts:106-112,AUD-010,Sem upload de arquivo binário em disco,Revisão estática; requisito ASVS exato não verificado
+ASVS-V6,Authentication,OWASP ASVS 5.0,V6 (capítulo),sim,"Login, 2FA, passkeys",revisão + prova local sintética,não,FALHA,sessao.ts; login/actions.ts; senha.ts,AUD-001;AUD-002;AUD-003;AUD-005;AUD-012;AUD-013,,Revisão estática; requisito ASVS exato não verificado
+ASVS-V7,Session Management,OWASP ASVS 5.0,V7 (capítulo),sim,Cookie de sessão,revisão de código,não,FALHA,sessao.ts:11-50,AUD-004,,Revisão estática; requisito ASVS exato não verificado
+ASVS-V8,Authorization,OWASP ASVS 5.0,V8 (capítulo),sim,"Fichas, mesas, mapa",revisão + testes existentes,não,CONTROLE VALIDADO (parcial),permissoes.ts; mesas.test.ts,AUD-006,Sem teste dinâmico com contas A/B,Revisão estática; requisito ASVS exato não verificado
+ASVS-V9,Self-contained Tokens,OWASP ASVS 5.0,V9 (capítulo),sim,JWT HS256,revisão + prova local,não,FALHA,sessao.ts; temporarios.ts,AUD-001,,Revisão estática; requisito ASVS exato não verificado
+ASVS-V10,OAuth and OIDC,OWASP ASVS 5.0,V10 (capítulo),não,—,inventário,não,NÃO APLICÁVEL,sem OAuth/OIDC no código,,,Revisão estática; requisito ASVS exato não verificado
+ASVS-V11,Cryptography,OWASP ASVS 5.0,V11 (capítulo),sim,"scrypt, TOTP",revisão de código,não,PARCIAL,senha.ts; banco.json,AUD-007,,Revisão estática; requisito ASVS exato não verificado
+ASVS-V12,Secure Communication,OWASP ASVS 5.0,V12 (capítulo),sim,Túnel Cloudflare,revisão de script,não,NÃO TESTADO,hospedar.ps1,AUD-007,TLS da borda não observado,Revisão estática; requisito ASVS exato não verificado
+ASVS-V13,Configuration,OWASP ASVS 5.0,V13 (capítulo),sim,"env, next.config",revisão por tamanho/hash,não,PARCIAL,next.config.ts; .env.*,AUD-008;AUD-009;AUD-012,,Revisão estática; requisito ASVS exato não verificado
+ASVS-V14,Data Protection,OWASP ASVS 5.0,V14 (capítulo),sim,banco.json,revisão,não,FALHA,db/index.ts,AUD-007;AUD-010,,Revisão estática; requisito ASVS exato não verificado
+ASVS-V15,Secure Coding and Architecture,OWASP ASVS 5.0,V15 (capítulo),sim,DAL + módulos puros,revisão,não,CONTROLE VALIDADO (parcial),dal.ts; permissoes.ts,,Dependências não escaneadas,Revisão estática; requisito ASVS exato não verificado
+ASVS-V16,Security Logging and Error Handling,OWASP ASVS 5.0,V16 (capítulo),sim,Eventos de segurança,revisão,não,FALHA (observação),sem log de login/2FA/admin,,Ver 07-limitations,Revisão estática; requisito ASVS exato não verificado
+ASVS-V17,WebRTC,OWASP ASVS 5.0,V17 (capítulo),não,—,inventário,não,NÃO APLICÁVEL,sem WebRTC,,,Revisão estática; requisito ASVS exato não verificado
+T10-A01,Broken Access Control,OWASP Top 10:2025,A01,sim,Autorização,revisão,não,PARCIAL,permissoes.ts,AUD-006,,
+T10-A02,Security Misconfiguration,OWASP Top 10:2025,A02,sim,Config,revisão,não,FALHA,next.config.ts,AUD-008;AUD-009;AUD-012,,
+T10-A03,Software Supply Chain Failures,OWASP Top 10:2025,A03,sim,package-lock.json,inventário,sim (rede),NÃO TESTADO,lockfile presente,,SCA não executado (exige consulta externa),
+T10-A04,Cryptographic Failures,OWASP Top 10:2025,A04,sim,TOTP em repouso,revisão,não,FALHA,banco.json,AUD-007,,
+T10-A05,Injection,OWASP Top 10:2025,A05,sim,"Expressões, JSON DB, Supabase SDK",revisão,não,CONTROLE VALIDADO (parcial),sem SQL cru; SDK parametrizado,,Supabase não implantado,
+T10-A06,Insecure Design,OWASP Top 10:2025,A06,sim,Senha do grupo,revisão,não,FALHA,senha.ts:130,AUD-002;AUD-010,,
+T10-A07,Authentication Failures,OWASP Top 10:2025,A07,sim,Login,revisão + prova local,não,FALHA,ver V6,AUD-001;AUD-003;AUD-004;AUD-005,,
+T10-A08,Software or Data Integrity Failures,OWASP Top 10:2025,A08,sim,Rolagens,revisão,não,FALHA,rolagens/actions.ts,AUD-011,,
+T10-A09,Security Logging and Alerting Failures,OWASP Top 10:2025,A09,sim,Logs,revisão,não,FALHA (observação),sem eventos de segurança,,,
+T10-A10,Mishandling of Exceptional Conditions,OWASP Top 10:2025,A10,sim,Erros das ações,revisão,não,PARCIAL,mensagens genéricas; senha fraca falha fechada,,,
+API1,BOLA,OWASP API 2023,API1,sim,ids de ficha/mesa/token,revisão + testes,não,CONTROLE VALIDADO (parcial),personagemEditavel; exigirMestre,,Sem teste dinâmico,
+API2,Broken Authentication,OWASP API 2023,API2,sim,Login,revisão,não,FALHA,ver V6,AUD-001;AUD-002;AUD-003,,
+API3,BOPLA,OWASP API 2023,API3,sim,valores da ficha,revisão,não,FALHA,esquemaValores,AUD-006,,
+API4,Unrestricted Resource Consumption,OWASP API 2023,API4,sim,"bodySizeLimit 4mb, polling",revisão,não,PARCIAL,next.config.ts:9; senha.ts:152,AUD-003,Sem teste de carga (proibido),
+API5,BFLA,OWASP API 2023,API5,sim,usuarios/actions,revisão,não,CONTROLE VALIDADO (parcial),exigirDono,AUD-002,,
+API6,Sensitive Business Flows,OWASP API 2023,API6,sim,Rolagens,revisão,não,FALHA,rolagens/actions.ts,AUD-011,,
+API7,SSRF,OWASP API 2023,API7,não,—,grep fetch( no servidor,não,NÃO APLICÁVEL,sem fetch no servidor,,,
+API8,Security Misconfiguration,OWASP API 2023,API8,sim,Config,revisão,não,FALHA,next.config.ts,AUD-008;AUD-009,,
+API9,Improper Inventory Management,OWASP API 2023,API9,sim,Rotas,inventário de arquivos,não,CONTROLE VALIDADO (parcial),só Server Actions e páginas,,,
+API10,Unsafe Consumption of APIs,OWASP API 2023,API10,parcial,Imagens externas,revisão,não,FALHA (baixa),validacao.ts,AUD-010,,

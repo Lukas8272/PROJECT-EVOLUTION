@@ -3,7 +3,7 @@
 import type { RegistrationResponseJSON } from "@simplewebauthn/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { exigirUsuario } from "@/lib/auth/dal";
+import { exigirUsuario, senhaPropriaObrigatoria } from "@/lib/auth/dal";
 import { gerarHashSenha, problemaNaSenha, senhaDoUsuarioConfere } from "@/lib/auth/senha";
 import { codigoTotpConfere, gerarSegredoTotp, qrCodeTotp } from "@/lib/auth/totp";
 import { conferirCadastroChave, opcoesCadastroChave } from "@/lib/auth/webauthn";
@@ -64,6 +64,7 @@ export async function trocarSenha(_anterior: Resultado, formData: FormData): Pro
 
 export async function voltarParaSenhaDoGrupo(_anterior: Resultado, formData: FormData): Promise<Resultado> {
   const usuario = await exigirUsuario();
+  if (senhaPropriaObrigatoria()) return { erro: "Neste site cada um precisa da própria senha." };
   if (!(await senhaDoUsuarioConfere(usuario.id, String(formData.get("atual") ?? "")))) {
     return { erro: "A senha atual não confere." };
   }

@@ -19,6 +19,8 @@ import { Aviso } from "./Aviso";
 
 export interface ResumoSeguranca {
   temSenhaPropria: boolean;
+  /** No site publicado a senha própria é obrigatória: não dá para voltar à do grupo. */
+  senhaObrigatoria: boolean;
   email: string | null;
   duasEtapas: boolean;
   chaves: { id: string; nome: string; criadaEm: string; usadaEm: string | null }[];
@@ -30,7 +32,7 @@ const data = (iso: string | null) =>
 export function PainelSeguranca({ resumo }: { resumo: ResumoSeguranca }) {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <CartaoSenha temSenhaPropria={resumo.temSenhaPropria} />
+      <CartaoSenha temSenhaPropria={resumo.temSenhaPropria} senhaObrigatoria={resumo.senhaObrigatoria} />
       <CartaoEmail email={resumo.email} />
       <CartaoDuasEtapas ativa={resumo.duasEtapas} />
       <CartaoChaves chaves={resumo.chaves} />
@@ -64,7 +66,7 @@ function Cabecalho({
 
 // ---------- senha ----------
 
-function CartaoSenha({ temSenhaPropria }: { temSenhaPropria: boolean }) {
+function CartaoSenha({ temSenhaPropria, senhaObrigatoria }: { temSenhaPropria: boolean; senhaObrigatoria: boolean }) {
   const [estado, acao, enviando] = useActionState<Resultado, FormData>(trocarSenha, {});
   const [estadoVoltar, acaoVoltar, voltando] = useActionState<Resultado, FormData>(voltarParaSenhaDoGrupo, {});
   return (
@@ -84,7 +86,7 @@ function CartaoSenha({ temSenhaPropria }: { temSenhaPropria: boolean }) {
         </button>
         <Aviso estado={estado} />
       </form>
-      {temSenhaPropria && (
+      {temSenhaPropria && !senhaObrigatoria && (
         <details className="border-t border-borda pt-3 text-sm">
           <summary className="cursor-pointer text-texto-suave">Voltar a usar a senha do grupo</summary>
           <form action={acaoVoltar} className="mt-3 flex flex-col gap-2 sm:flex-row">

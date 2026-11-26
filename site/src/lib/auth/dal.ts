@@ -17,9 +17,26 @@ export const usuarioAtual = cache(async (): Promise<Usuario | null> => {
   return banco().buscarUsuarioPorId(sessao.uid);
 });
 
+/**
+ * No site publicado, a senha do grupo serve só para o primeiro acesso: quem
+ * ainda não tem senha própria é levado a criar uma antes de usar o site, para
+ * que ninguém do grupo consiga entrar como outra pessoa (nem como o dono).
+ * Em desenvolvimento fica opcional (ligue com EXIGIR_SENHA_PROPRIA=1).
+ */
+export function senhaPropriaObrigatoria(): boolean {
+  return process.env.NODE_ENV === "production" || process.env.EXIGIR_SENHA_PROPRIA === "1";
+}
+
+export const precisaCriarSenha = cache(async (usuarioId: string): Promise<boolean> => {
+  if (!senhaPropriaObrigatoria()) return false;
+  const { senhaHash } = await banco().buscarSeguranca(usuarioId);
+  return !senhaHash;
+});
+
 export async function exigirUsuario(): Promise<Usuario> {
   const usuario = await usuarioAtual();
   if (!usuario) redirect("/login");
+  if (await precisaCriarSenha(usuario.id)) redirect("/criar-senha");
   return usuario;
 }
 

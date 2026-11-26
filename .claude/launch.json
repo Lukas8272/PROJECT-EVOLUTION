@@ -4,8 +4,27 @@
     {
       "name": "site-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "site", "run", "dev"],
+      "runtimeArgs": [
+        "--prefix",
+        "site",
+        "run",
+        "dev"
+      ],
       "port": 3000
+    },
+    {
+      "name": "site-dev-senha",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "site",
+        "run",
+        "dev"
+      ],
+      "port": 3000,
+      "env": {
+        "EXIGIR_SENHA_PROPRIA": "1"
+      }
     }
   ]
 }
