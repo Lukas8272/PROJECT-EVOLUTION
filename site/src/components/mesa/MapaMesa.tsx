@@ -473,7 +473,7 @@ export function MapaMesa({
       {/* ---------- topo ---------- */}
       <div className="pointer-events-none absolute inset-x-2 top-2 flex items-start gap-2">
         <Link href={`/mesas/${mesaId}`} className="pointer-events-auto inline-flex items-center gap-2 rounded-lg border border-borda bg-painel/90 px-3 py-2 text-sm backdrop-blur">
-          <ArrowLeft className="h-4 w-4" aria-hidden /> <span className="max-w-[40vw] truncate">{nomeMesa}</span>
+          <ArrowLeft className="h-4 w-4" aria-hidden /> <span className="max-w-[28vw] truncate sm:max-w-[40vw]">{nomeMesa}</span>
         </Link>
         {!online && <span className="pointer-events-auto rounded-lg border border-aviso/60 bg-painel/90 px-2 py-2 text-xs text-aviso">Reconectando…</span>}
         {mapa.combate.ativo && (
@@ -500,8 +500,9 @@ export function MapaMesa({
         )}
         <span className="ml-auto flex gap-1">
           <BotaoBarra icone={Swords} rotulo="Combate" ativo={combateAberto} onClick={() => setCombateAberto(!combateAberto)} />
-          <BotaoBarra icone={Plus} rotulo="Aproximar" onClick={() => zoomEm(1.25)} />
-          <BotaoBarra icone={Minus} rotulo="Afastar" onClick={() => zoomEm(1 / 1.25)} />
+          {/* No celular o zoom é na pinça; os botões só ocupariam espaço. */}
+          <BotaoBarra icone={Plus} rotulo="Aproximar" onClick={() => zoomEm(1.25)} className="max-sm:hidden" />
+          <BotaoBarra icone={Minus} rotulo="Afastar" onClick={() => zoomEm(1 / 1.25)} className="max-sm:hidden" />
           <BotaoBarra icone={Maximize} rotulo="Ver o mapa inteiro" onClick={ajustarAoMapa} />
           <BotaoBarra icone={PanelRight} rotulo="Painel do mapa" ativo={painel} onClick={() => setPainel(!painel)} />
         </span>
@@ -670,7 +671,19 @@ export function MapaMesa({
   );
 }
 
-function BotaoBarra({ icone: I, rotulo, ativo = false, onClick }: { icone: LucideIcon; rotulo: string; ativo?: boolean; onClick: () => void }) {
+function BotaoBarra({
+  icone: I,
+  rotulo,
+  ativo = false,
+  onClick,
+  className = "",
+}: {
+  icone: LucideIcon;
+  rotulo: string;
+  ativo?: boolean;
+  onClick: () => void;
+  className?: string;
+}) {
   return (
     <button
       type="button"
@@ -678,7 +691,7 @@ function BotaoBarra({ icone: I, rotulo, ativo = false, onClick }: { icone: Lucid
       aria-label={rotulo}
       title={rotulo}
       aria-pressed={ativo}
-      className={`pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border transition ${
+      className={`pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border transition ${className} ${
         ativo ? "border-destaque bg-destaque/25 text-texto" : "border-transparent bg-painel/90 text-texto-suave hover:text-texto"
       }`}
     >
