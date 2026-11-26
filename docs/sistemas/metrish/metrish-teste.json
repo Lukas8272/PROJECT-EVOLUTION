@@ -1,0 +1,639 @@
+{
+  "tipo": "sistema-rpg",
+  "nome": "Metrish System (teste)",
+  "descricao": "d100 + atributo, faixas de leitura, 69/99 e cadência. Teste do construtor com a ficha de Non Solum.",
+  "definicao": {
+    "formato": 1,
+    "paginas": [
+      {
+        "id": "pagina-capa",
+        "titulo": "Capa",
+        "blocos": [
+          {
+            "id": "bloco-001",
+            "tipo": "texto",
+            "rotulo": "Mesa",
+            "chave": "mesa",
+            "ajuda": "Nome da mesa/campanha",
+            "soMestre": true,
+            "largura": "metade"
+          },
+          {
+            "id": "bloco-002",
+            "tipo": "texto",
+            "rotulo": "Mestre",
+            "chave": "mestre",
+            "soMestre": true,
+            "largura": "metade"
+          },
+          {
+            "id": "bloco-003",
+            "tipo": "texto",
+            "rotulo": "Nome do personagem",
+            "chave": "nome_do_personagem",
+            "noCard": true
+          },
+          {
+            "id": "bloco-004",
+            "tipo": "texto",
+            "rotulo": "Jogador",
+            "chave": "jogador"
+          }
+        ]
+      },
+      {
+        "id": "pagina-personagem",
+        "titulo": "Personagem",
+        "blocos": [
+          {
+            "id": "bloco-005",
+            "tipo": "titulo",
+            "rotulo": "Personagem",
+            "chave": "titulo_5"
+          },
+          {
+            "id": "bloco-006",
+            "tipo": "imagem",
+            "rotulo": "Aparência",
+            "chave": "aparencia",
+            "noCard": true
+          },
+          {
+            "id": "bloco-007",
+            "tipo": "texto",
+            "rotulo": "Nome",
+            "chave": "nome",
+            "largura": "metade"
+          },
+          {
+            "id": "bloco-008",
+            "tipo": "texto",
+            "rotulo": "Vulgo",
+            "chave": "vulgo",
+            "ajuda": "Apelido pelo qual ficou conhecido na mesa",
+            "largura": "metade"
+          },
+          {
+            "id": "bloco-009",
+            "tipo": "texto",
+            "rotulo": "Alma",
+            "chave": "alma",
+            "ajuda": "Nome do primeiro personagem criado na mesa",
+            "largura": "metade"
+          },
+          {
+            "id": "bloco-010",
+            "tipo": "texto",
+            "rotulo": "Raça",
+            "chave": "raca",
+            "largura": "metade"
+          },
+          {
+            "id": "bloco-011",
+            "tipo": "numero",
+            "rotulo": "Altura",
+            "chave": "altura",
+            "ajuda": "em metros",
+            "min": 0,
+            "largura": "metade"
+          },
+          {
+            "id": "bloco-012",
+            "tipo": "numero",
+            "rotulo": "Peso",
+            "chave": "peso",
+            "ajuda": "em quilos",
+            "min": 0,
+            "largura": "metade"
+          },
+          {
+            "id": "bloco-013",
+            "tipo": "numero",
+            "rotulo": "Idade",
+            "chave": "idade",
+            "min": 0,
+            "largura": "metade"
+          },
+          {
+            "id": "bloco-014",
+            "tipo": "escolha",
+            "rotulo": "Classe",
+            "chave": "classe",
+            "opcoes": [
+              "Permanecente",
+              "Finalizador",
+              "Aplicador",
+              "Controlador",
+              "Preservador",
+              "Harmônico",
+              "Salvador"
+            ],
+            "noCard": true,
+            "largura": "metade"
+          },
+          {
+            "id": "bloco-015",
+            "tipo": "titulo",
+            "rotulo": "Poderes",
+            "chave": "titulo_15"
+          },
+          {
+            "id": "bloco-016",
+            "tipo": "texto",
+            "rotulo": "Aurea",
+            "chave": "aurea",
+            "ajuda": "Poder principal (em Black Clover: Magia)",
+            "largura": "metade"
+          },
+          {
+            "id": "bloco-017",
+            "tipo": "escolha",
+            "rotulo": "Tipo do poder",
+            "chave": "tipo_do_poder",
+            "opcoes": [
+              "Físico",
+              "Mágico",
+              "Híbrido"
+            ],
+            "largura": "metade"
+          },
+          {
+            "id": "bloco-018",
+            "tipo": "texto_longo",
+            "rotulo": "Descrição do poder",
+            "chave": "descricao_do_poder"
+          },
+          {
+            "id": "bloco-019",
+            "tipo": "texto",
+            "rotulo": "1ª Natureza",
+            "chave": "_1a_natureza",
+            "ajuda": "Passiva",
+            "largura": "metade"
+          },
+          {
+            "id": "bloco-020",
+            "tipo": "texto",
+            "rotulo": "2ª Natureza",
+            "chave": "_2a_natureza",
+            "ajuda": "Passiva",
+            "largura": "metade"
+          },
+          {
+            "id": "bloco-021",
+            "tipo": "titulo",
+            "rotulo": "Personalidade",
+            "chave": "titulo_21"
+          },
+          {
+            "id": "bloco-022",
+            "tipo": "escolha",
+            "rotulo": "Aspecto",
+            "chave": "aspecto",
+            "opcoes": [
+              "Leal",
+              "Neutro",
+              "Caótico"
+            ],
+            "largura": "metade"
+          },
+          {
+            "id": "bloco-023",
+            "tipo": "texto_longo",
+            "rotulo": "Comportamento",
+            "chave": "comportamento"
+          },
+          {
+            "id": "bloco-024",
+            "tipo": "titulo",
+            "rotulo": "Proficiências",
+            "chave": "titulo_24"
+          },
+          {
+            "id": "bloco-025",
+            "tipo": "texto",
+            "rotulo": "Proficiência passiva",
+            "chave": "proficiencia_passiva",
+            "largura": "metade"
+          },
+          {
+            "id": "bloco-026",
+            "tipo": "texto",
+            "rotulo": "Proficiência ativa",
+            "chave": "proficiencia_ativa",
+            "largura": "metade"
+          },
+          {
+            "id": "bloco-027",
+            "tipo": "titulo",
+            "rotulo": "Atributos vitais",
+            "chave": "titulo_27"
+          },
+          {
+            "id": "bloco-028",
+            "tipo": "numero",
+            "rotulo": "Nível",
+            "chave": "nivel",
+            "min": 0,
+            "soMestre": true,
+            "largura": "metade"
+          },
+          {
+            "id": "bloco-029",
+            "tipo": "numero",
+            "rotulo": "XP",
+            "chave": "xp",
+            "min": 0,
+            "soMestre": true,
+            "largura": "metade"
+          },
+          {
+            "id": "bloco-030",
+            "tipo": "barra",
+            "rotulo": "Vitalidade",
+            "chave": "vitalidade",
+            "cor": "vermelho",
+            "porcentagem": true,
+            "maximo": 100,
+            "noCard": true
+          },
+          {
+            "id": "bloco-031",
+            "tipo": "barra",
+            "rotulo": "Soul Essence",
+            "chave": "soul_essence",
+            "cor": "azul",
+            "porcentagem": true,
+            "maximo": 100,
+            "ajuda": "Mana (em Black Clover: Mana)",
+            "noCard": true
+          },
+          {
+            "id": "bloco-032",
+            "tipo": "barra",
+            "rotulo": "Food",
+            "chave": "food",
+            "cor": "amarelo",
+            "porcentagem": true,
+            "maximo": 100,
+            "ajuda": "Metade: −20% nos atributos; 1/4: −55%; 0: −85%",
+            "noCard": true
+          },
+          {
+            "id": "bloco-033",
+            "tipo": "barra",
+            "rotulo": "Sanidade",
+            "chave": "sanidade",
+            "cor": "roxo",
+            "porcentagem": true,
+            "maximo": 100,
+            "noCard": true
+          },
+          {
+            "id": "bloco-034",
+            "tipo": "texto_longo",
+            "rotulo": "Party",
+            "chave": "party",
+            "ajuda": "Membros do grupo (vira bloco automático com a campanha)"
+          }
+        ]
+      },
+      {
+        "id": "pagina-atributos",
+        "titulo": "Atributos",
+        "blocos": [
+          {
+            "id": "grupo-01",
+            "tipo": "atributos",
+            "rotulo": "Essenciais",
+            "chave": "grupo_essenciais",
+            "ajuda": "Criação: 100 + 1d100 pontos, no máximo 10 por atributo",
+            "largura": "inteira",
+            "itens": [
+              {
+                "id": "atr-1-01",
+                "rotulo": "Conhecimento",
+                "chave": "conhecimento"
+              },
+              {
+                "id": "atr-1-02",
+                "rotulo": "Destreza",
+                "chave": "destreza"
+              },
+              {
+                "id": "atr-1-03",
+                "rotulo": "Força",
+                "chave": "forca"
+              },
+              {
+                "id": "atr-1-04",
+                "rotulo": "Furtividade",
+                "chave": "furtividade"
+              },
+              {
+                "id": "atr-1-05",
+                "rotulo": "Resistência",
+                "chave": "resistencia"
+              },
+              {
+                "id": "atr-1-06",
+                "rotulo": "Sentidos",
+                "chave": "sentidos"
+              },
+              {
+                "id": "atr-1-07",
+                "rotulo": "Sorte",
+                "chave": "sorte"
+              }
+            ],
+            "min": 0,
+            "max": null,
+            "padrao": 0,
+            "rolavel": true
+          },
+          {
+            "id": "grupo-02",
+            "tipo": "atributos",
+            "rotulo": "Combate",
+            "chave": "grupo_combate",
+            "ajuda": "",
+            "largura": "inteira",
+            "itens": [
+              {
+                "id": "atr-2-01",
+                "rotulo": "Bruto",
+                "chave": "bruto"
+              },
+              {
+                "id": "atr-2-02",
+                "rotulo": "Cirurgia",
+                "chave": "cirurgia"
+              },
+              {
+                "id": "atr-2-03",
+                "rotulo": "Maestria",
+                "chave": "maestria"
+              },
+              {
+                "id": "atr-2-04",
+                "rotulo": "Mobilidade",
+                "chave": "mobilidade"
+              },
+              {
+                "id": "atr-2-05",
+                "rotulo": "Precisão",
+                "chave": "precisao"
+              },
+              {
+                "id": "atr-2-06",
+                "rotulo": "Artífice",
+                "chave": "artifice"
+              },
+              {
+                "id": "atr-2-07",
+                "rotulo": "Fluxo",
+                "chave": "fluxo"
+              }
+            ],
+            "min": 0,
+            "max": null,
+            "padrao": 0,
+            "rolavel": true
+          },
+          {
+            "id": "grupo-03",
+            "tipo": "atributos",
+            "rotulo": "Mentais",
+            "chave": "grupo_mentais",
+            "ajuda": "",
+            "largura": "inteira",
+            "itens": [
+              {
+                "id": "atr-3-01",
+                "rotulo": "Ego",
+                "chave": "ego"
+              },
+              {
+                "id": "atr-3-02",
+                "rotulo": "Brio",
+                "chave": "brio"
+              },
+              {
+                "id": "atr-3-03",
+                "rotulo": "Foco",
+                "chave": "foco"
+              },
+              {
+                "id": "atr-3-04",
+                "rotulo": "Intelecto",
+                "chave": "intelecto"
+              },
+              {
+                "id": "atr-3-05",
+                "rotulo": "Controle",
+                "chave": "controle"
+              },
+              {
+                "id": "atr-3-06",
+                "rotulo": "Manipulação",
+                "chave": "manipulacao"
+              },
+              {
+                "id": "atr-3-07",
+                "rotulo": "Crença",
+                "chave": "crenca"
+              }
+            ],
+            "min": 0,
+            "max": null,
+            "padrao": 0,
+            "rolavel": true
+          },
+          {
+            "id": "grupo-04",
+            "tipo": "atributos",
+            "rotulo": "Suporte",
+            "chave": "grupo_suporte",
+            "ajuda": "",
+            "largura": "inteira",
+            "itens": [
+              {
+                "id": "atr-4-01",
+                "rotulo": "Análise",
+                "chave": "analise"
+              },
+              {
+                "id": "atr-4-02",
+                "rotulo": "Alteração",
+                "chave": "alteracao"
+              },
+              {
+                "id": "atr-4-03",
+                "rotulo": "Medici",
+                "chave": "medici"
+              },
+              {
+                "id": "atr-4-04",
+                "rotulo": "Catalização",
+                "chave": "catalizacao"
+              },
+              {
+                "id": "atr-4-05",
+                "rotulo": "Preparação",
+                "chave": "preparacao"
+              },
+              {
+                "id": "atr-4-06",
+                "rotulo": "Sinergia",
+                "chave": "sinergia"
+              },
+              {
+                "id": "atr-4-07",
+                "rotulo": "Ressonância",
+                "chave": "ressonancia"
+              }
+            ],
+            "min": 0,
+            "max": null,
+            "padrao": 0,
+            "rolavel": true
+          },
+          {
+            "id": "grupo-05",
+            "tipo": "atributos",
+            "rotulo": "Alma",
+            "chave": "grupo_alma",
+            "ajuda": "",
+            "largura": "metade",
+            "itens": [
+              {
+                "id": "atr-5-01",
+                "rotulo": "Linha",
+                "chave": "linha"
+              },
+              {
+                "id": "atr-5-02",
+                "rotulo": "Mente",
+                "chave": "mente"
+              },
+              {
+                "id": "atr-5-03",
+                "rotulo": "Espírito",
+                "chave": "espirito"
+              }
+            ],
+            "min": 0,
+            "max": null,
+            "padrao": 0,
+            "rolavel": true
+          },
+          {
+            "id": "grupo-06",
+            "tipo": "atributos",
+            "rotulo": "Críticos",
+            "chave": "grupo_criticos",
+            "ajuda": "",
+            "largura": "metade",
+            "itens": [
+              {
+                "id": "atr-6-01",
+                "rotulo": "Conversão",
+                "chave": "conversao"
+              },
+              {
+                "id": "atr-6-02",
+                "rotulo": "Recepção",
+                "chave": "recepcao"
+              },
+              {
+                "id": "atr-6-03",
+                "rotulo": "Assimilação",
+                "chave": "assimilacao"
+              }
+            ],
+            "min": 0,
+            "max": null,
+            "padrao": 0,
+            "rolavel": true
+          }
+        ]
+      }
+    ],
+    "regras": {
+      "dado": 100,
+      "modo": "somar",
+      "vantagem": true,
+      "dadoFisico": true,
+      "faixasLeem": "total",
+      "faixas": [
+        {
+          "min": 1,
+          "max": 1,
+          "rotulo": "Medíocre"
+        },
+        {
+          "min": 2,
+          "max": 20,
+          "rotulo": "Ruim"
+        },
+        {
+          "min": 21,
+          "max": 40,
+          "rotulo": "Mediano"
+        },
+        {
+          "min": 41,
+          "max": 50,
+          "rotulo": "Razoável"
+        },
+        {
+          "min": 60,
+          "max": 70,
+          "rotulo": "Bom"
+        },
+        {
+          "min": 80,
+          "max": 90,
+          "rotulo": "Excelente"
+        },
+        {
+          "min": 91,
+          "max": 99,
+          "rotulo": "Maravilhoso"
+        },
+        {
+          "min": 100,
+          "max": 1000,
+          "rotulo": "Garantido"
+        }
+      ],
+      "especiais": [
+        {
+          "valor": 1,
+          "rotulo": "1 natural: medíocre",
+          "natural": true
+        },
+        {
+          "valor": 100,
+          "rotulo": "100 natural: garantido",
+          "natural": true
+        },
+        {
+          "valor": 69,
+          "rotulo": "69: efetividade de 100%",
+          "natural": false
+        },
+        {
+          "valor": 99,
+          "rotulo": "99: a situação varia",
+          "natural": false
+        }
+      ],
+      "cadencia": {
+        "ativo": true,
+        "limite": 50,
+        "passo": 5
+      }
+    }
+  }
+}

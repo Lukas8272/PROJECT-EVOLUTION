@@ -1,0 +1,17 @@
+# Dados e segredos: nunca vão para o git
+site/.dados-dev/
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Gerados
+node_modules/
+.next/
+*.tsbuildinfo
+
+# Cópias de sites de terceiros e mídias grandes de referência (ficam só no seu PC)
+referencias/sites-salvos/
+*.zip
+*.mp4
+screencapture-*.png

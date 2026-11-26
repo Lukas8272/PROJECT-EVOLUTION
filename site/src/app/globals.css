@@ -1,0 +1,234 @@
+@import "tailwindcss";
+
+/*
+  Tema do site: roxo arcano escuro (inspirado nas telas do ICON, com identidade própria).
+  Todas as cores saem destes tokens; para mudar o visual, mexa só aqui.
+*/
+:root {
+  --fundo: #09090d;
+  --fundo-brilho: #1d1430;
+  --painel: #111116;
+  --painel-elevado: #1a1a22;
+  --borda: #262631;
+  --borda-forte: #3b3b4c;
+  --texto: #eeeef2;
+  --texto-suave: #92929d;
+  --texto-apagado: #61616c;
+  --destaque: #a56bff;
+  --destaque-forte: #c09bff;
+  --destaque-texto: #ffffff;
+  --magenta: #e52baa;
+  --ouro: #e0bc4a;
+  --sucesso: #a5f36a;
+  --aviso: #fbbf24;
+  --perigo: #f87171;
+  --info: #6d9dff;
+}
+
+@theme inline {
+  --color-fundo: var(--fundo);
+  --color-painel: var(--painel);
+  --color-painel-elevado: var(--painel-elevado);
+  --color-borda: var(--borda);
+  --color-borda-forte: var(--borda-forte);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-texto-apagado: var(--texto-apagado);
+  --color-destaque: var(--destaque);
+  --color-destaque-forte: var(--destaque-forte);
+  --color-destaque-texto: var(--destaque-texto);
+  --color-sucesso: var(--sucesso);
+  --color-aviso: var(--aviso);
+  --color-perigo: var(--perigo);
+  --color-info: var(--info);
+  --color-magenta: var(--magenta);
+  --color-ouro: var(--ouro);
+  --font-sans: var(--fonte-texto);
+  --font-titulo: var(--fonte-titulo);
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--fundo);
+  /* Brilho no alto + linhas de relevo bem fracas (textura de mapa, sem imagem). */
+  background-image:
+    radial-gradient(ellipse 90% 45% at 70% -10%, var(--fundo-brilho) 0%, transparent 70%),
+    repeating-radial-gradient(circle at 15% 85%, transparent 0 46px, rgb(255 255 255 / 0.018) 46px 47px),
+    repeating-radial-gradient(circle at 90% 30%, transparent 0 62px, rgb(255 255 255 / 0.014) 62px 63px);
+  background-attachment: fixed;
+  color: var(--texto);
+  font-family: var(--fonte-texto), system-ui, sans-serif;
+}
+
+/* Grade do modo Organizar (react-grid-layout): alças sempre visíveis e grandes o bastante para o dedo. */
+.grade-organizar .react-grid-item.react-grid-placeholder {
+  background: var(--destaque);
+  opacity: 0.25;
+  border-radius: 0.75rem;
+}
+.grade-organizar .react-grid-item > .react-resizable-handle {
+  opacity: 1;
+  width: 24px;
+  height: 24px;
+  touch-action: none;
+}
+.grade-organizar .react-grid-item > .react-resizable-handle::after {
+  border-color: var(--destaque-forte);
+  width: 8px;
+  height: 8px;
+}
+.grade-organizar .react-grid-item > .react-resizable-handle-e,
+.grade-organizar .react-grid-item > .react-resizable-handle-s {
+  opacity: 0.7;
+}
+
+/*
+  Cartões da ficha (Dark Fantasy). A cor de cada cartão vem de --acento.
+  Os cantos decorados são desenhados com bordas nos pseudo-elementos.
+*/
+.cartao-rpg {
+  --acento: var(--acento-bloco, var(--destaque));
+  position: relative;
+  border-radius: 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--acento) 38%, var(--borda));
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--acento) 5%, transparent), transparent 40%),
+    color-mix(in srgb, var(--painel) 92%, transparent);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.6),
+    0 0 calc(22px * var(--brilho, 1)) calc(-12px + 6px * (var(--brilho, 1) - 1)) var(--acento),
+    0 12px 32px -18px rgb(0 0 0 / 0.9);
+}
+.cartao-moldura::before,
+.cartao-moldura::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  border-color: var(--acento);
+  opacity: calc(0.85 * var(--cantos, 1));
+}
+/* Canto de cima à esquerda: um "L" com um pequeno losango. */
+.cartao-moldura::before {
+  top: -4px;
+  left: -4px;
+  border-top: 2px solid;
+  border-left: 2px solid;
+  border-top-left-radius: 3px;
+}
+.cartao-moldura::after {
+  right: -4px;
+  bottom: -4px;
+  border-right: 2px solid;
+  border-bottom: 2px solid;
+  border-bottom-right-radius: 3px;
+}
+
+/* Faixa de título em "pincelada": bordas irregulares feitas com clip-path. */
+.faixa-rpg {
+  --acento: var(--acento-bloco, var(--destaque));
+  display: inline-block;
+  padding: 0.2rem 1.1rem 0.25rem 0.8rem;
+  background: var(--acento);
+  color: #0b0b10;
+  font-family: var(--fonte-titulo), serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.3;
+  transform: rotate(-1.2deg);
+  clip-path: polygon(
+    0% 12%, 6% 0%, 22% 7%, 40% 1%, 63% 6%, 82% 0%, 100% 9%, 97% 38%, 100% 62%, 96% 100%,
+    76% 93%, 55% 100%, 33% 94%, 14% 100%, 2% 90%, 4% 58%
+  );
+}
+
+/* Cabeçalho de página: brilho no alto, etiquetas e título em serifa. */
+.cabecalho-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid var(--borda);
+  background:
+    radial-gradient(ellipse 70% 120% at 50% -30%, color-mix(in srgb, var(--acento, var(--destaque)) 28%, transparent), transparent 70%),
+    var(--painel);
+}
+.cabecalho-hero::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--acento, var(--destaque)), transparent);
+  opacity: 0.6;
+}
+/* Rótulo de seção com barra lateral colorida. */
+.rotulo-lateral {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-left: 3px solid var(--acento, var(--destaque));
+  padding-left: 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--texto);
+}
+.divisor-secao {
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--acento, var(--destaque)), transparent);
+  opacity: 0.4;
+}
+
+/* Mapa: número de dano/cura sobe e some; anel de quem joga gira. */
+@keyframes subir-sumir {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-40px); opacity: 0; }
+}
+.numero-flutuante {
+  animation: subir-sumir 2.4s ease-out forwards;
+  transform-box: fill-box;
+}
+@keyframes girar-anel {
+  to { stroke-dashoffset: -64; }
+}
+.anel-vez {
+  animation: girar-anel 1.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .numero-flutuante, .anel-vez { animation: none; }
+}
+
+/* Ficha no modo compacto: menos espaço dentro dos cartões e títulos menores. */
+.ficha-compacta .cartao-rpg {
+  padding: 0.45rem !important;
+}
+.ficha-compacta .faixa-rpg {
+  font-size: 0.95rem;
+  padding: 0.1rem 0.8rem 0.15rem 0.6rem;
+}
+
+/* Componentes reutilizáveis */
+@layer components {
+  .painel {
+    @apply rounded-2xl border border-borda bg-painel/80 p-5 shadow-[0_10px_40px_-15px_rgba(0,0,0,0.8)] backdrop-blur;
+  }
+  .etiqueta {
+    @apply inline-flex items-center gap-1 rounded-full border border-borda-forte bg-fundo/50 px-2.5 py-0.5 text-[11px] tracking-wide text-texto-suave;
+  }
+  .rotulo-secao {
+    @apply text-xs font-bold uppercase tracking-[0.18em] text-texto;
+  }
+  .campo {
+    @apply w-full rounded-xl border border-borda bg-fundo/70 px-3 py-2.5 text-texto placeholder:text-texto-apagado outline-none transition focus:border-destaque focus:ring-2 focus:ring-destaque/30;
+  }
+  .botao {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-destaque px-4 py-2.5 font-semibold text-destaque-texto shadow-[0_6px_24px_-6px_var(--destaque)] transition hover:bg-destaque-forte disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .botao-secundario {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-borda-forte px-4 py-2.5 font-medium text-texto transition hover:bg-painel-elevado disabled:cursor-not-allowed disabled:opacity-50;
+  }
+}

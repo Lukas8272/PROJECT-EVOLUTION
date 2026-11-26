@@ -1,0 +1,630 @@
+{
+  "tipo": "sistema-rpg",
+  "nome": "ICON",
+  "descricao": "Sistema da casa: vida escolar moderna, status de 0 a 10, atributos com d20 somado, classe e emblemas.",
+  "definicao": {
+    "formato": 1,
+    "regras": {
+      "dado": 20,
+      "modo": "somar",
+      "vantagem": true,
+      "dadoFisico": true,
+      "faixasLeem": "total",
+      "faixas": [],
+      "especiais": [],
+      "iniciativa": "",
+      "cadencia": {
+        "ativo": false,
+        "limite": 50,
+        "passo": 5
+      }
+    },
+    "paginas": [
+      {
+        "id": "icon-pagina-ficha",
+        "titulo": "Ficha",
+        "blocos": [
+          {
+            "id": "icon-001",
+            "tipo": "imagem",
+            "rotulo": "Foto",
+            "chave": "foto",
+            "ajuda": "",
+            "largura": "inteira",
+            "soMestre": false,
+            "noCard": false
+          },
+          {
+            "id": "icon-002",
+            "tipo": "titulo",
+            "rotulo": "Perfil",
+            "chave": "perfil",
+            "ajuda": "",
+            "largura": "inteira",
+            "soMestre": false,
+            "noCard": false
+          },
+          {
+            "id": "icon-003",
+            "tipo": "texto",
+            "rotulo": "Nome",
+            "chave": "nome",
+            "ajuda": "",
+            "largura": "metade",
+            "soMestre": false,
+            "noCard": false
+          },
+          {
+            "id": "icon-004",
+            "tipo": "numero",
+            "rotulo": "Idade",
+            "chave": "idade",
+            "ajuda": "",
+            "largura": "metade",
+            "soMestre": false,
+            "noCard": false,
+            "min": 0,
+            "max": null
+          },
+          {
+            "id": "icon-005",
+            "tipo": "texto",
+            "rotulo": "Escola",
+            "chave": "escola",
+            "ajuda": "",
+            "largura": "metade",
+            "soMestre": false,
+            "noCard": false
+          },
+          {
+            "id": "icon-006",
+            "tipo": "texto",
+            "rotulo": "Clube",
+            "chave": "clube",
+            "ajuda": "",
+            "largura": "metade",
+            "soMestre": false,
+            "noCard": false
+          },
+          {
+            "id": "icon-007",
+            "tipo": "texto",
+            "rotulo": "Coisa favorita",
+            "chave": "coisa_favorita",
+            "ajuda": "",
+            "largura": "metade",
+            "soMestre": false,
+            "noCard": false
+          },
+          {
+            "id": "icon-008",
+            "tipo": "titulo",
+            "rotulo": "Status",
+            "chave": "status",
+            "ajuda": "",
+            "largura": "inteira",
+            "soMestre": false,
+            "noCard": false
+          },
+          {
+            "id": "icon-009",
+            "tipo": "barra",
+            "rotulo": "Energia",
+            "chave": "energia",
+            "ajuda": "quanto maior, melhor",
+            "largura": "inteira",
+            "soMestre": false,
+            "noCard": false,
+            "maximo": 10,
+            "cor": "verde",
+            "porcentagem": false,
+            "alerta": 25
+          },
+          {
+            "id": "icon-010",
+            "tipo": "barra",
+            "rotulo": "Fome",
+            "chave": "fome",
+            "ajuda": "quanto menor, melhor",
+            "largura": "inteira",
+            "soMestre": false,
+            "noCard": false,
+            "maximo": 10,
+            "cor": "verde",
+            "porcentagem": false,
+            "alerta": 0
+          },
+          {
+            "id": "icon-011",
+            "tipo": "barra",
+            "rotulo": "Sono",
+            "chave": "sono",
+            "ajuda": "quanto menor, melhor",
+            "largura": "inteira",
+            "soMestre": false,
+            "noCard": false,
+            "maximo": 10,
+            "cor": "verde",
+            "porcentagem": false,
+            "alerta": 0
+          },
+          {
+            "id": "icon-012",
+            "tipo": "barra",
+            "rotulo": "Ansiedade",
+            "chave": "ansiedade",
+            "ajuda": "quanto menor, melhor",
+            "largura": "inteira",
+            "soMestre": false,
+            "noCard": false,
+            "maximo": 10,
+            "cor": "verde",
+            "porcentagem": false,
+            "alerta": 0
+          },
+          {
+            "id": "icon-013",
+            "tipo": "barra",
+            "rotulo": "Medo",
+            "chave": "medo",
+            "ajuda": "quanto menor, melhor",
+            "largura": "inteira",
+            "soMestre": false,
+            "noCard": false,
+            "maximo": 10,
+            "cor": "verde",
+            "porcentagem": false,
+            "alerta": 0
+          },
+          {
+            "id": "icon-014",
+            "tipo": "titulo",
+            "rotulo": "Recursos",
+            "chave": "recursos",
+            "ajuda": "",
+            "largura": "inteira",
+            "soMestre": false,
+            "noCard": false
+          },
+          {
+            "id": "icon-015",
+            "tipo": "numero",
+            "rotulo": "Reputação",
+            "chave": "reputacao",
+            "ajuda": "",
+            "largura": "metade",
+            "soMestre": false,
+            "noCard": false,
+            "min": null,
+            "max": null
+          },
+          {
+            "id": "icon-016",
+            "tipo": "numero",
+            "rotulo": "Pontos de aprendiz",
+            "chave": "pontos_de_aprendiz",
+            "ajuda": "Só o mestre altera. Você ganha trocando rolls.",
+            "largura": "metade",
+            "soMestre": true,
+            "noCard": false,
+            "min": 0,
+            "max": null
+          },
+          {
+            "id": "icon-017",
+            "tipo": "numero",
+            "rotulo": "Rolls (gacha)",
+            "chave": "rolls",
+            "ajuda": "Use ou troque na aba Gacha.",
+            "largura": "metade",
+            "soMestre": true,
+            "noCard": false,
+            "min": 0,
+            "max": null
+          },
+          {
+            "id": "icon-025",
+            "tipo": "atributos",
+            "rotulo": "Atributos",
+            "chave": "atributos",
+            "ajuda": "Bônus = classe + emblemas equipados (só o mestre altera). O total vale nas rolagens.",
+            "largura": "inteira",
+            "soMestre": false,
+            "noCard": false,
+            "itens": [
+              {
+                "id": "icon-018",
+                "chave": "atletismo",
+                "rotulo": "Atletismo",
+                "categoria": ""
+              },
+              {
+                "id": "icon-019",
+                "chave": "intelecto",
+                "rotulo": "Intelecto",
+                "categoria": ""
+              },
+              {
+                "id": "icon-020",
+                "chave": "sorte",
+                "rotulo": "Sorte",
+                "categoria": ""
+              },
+              {
+                "id": "icon-021",
+                "chave": "carisma",
+                "rotulo": "Carisma",
+                "categoria": ""
+              },
+              {
+                "id": "icon-022",
+                "chave": "calma",
+                "rotulo": "Calma",
+                "categoria": ""
+              },
+              {
+                "id": "icon-023",
+                "chave": "forca",
+                "rotulo": "Força",
+                "categoria": ""
+              },
+              {
+                "id": "icon-024",
+                "chave": "habilidade",
+                "rotulo": "Habilidade",
+                "categoria": ""
+              }
+            ],
+            "min": 0,
+            "max": null,
+            "padrao": 0,
+            "rolavel": true,
+            "bonus": true,
+            "bonusSoMestre": true
+          },
+          {
+            "id": "icon-026",
+            "tipo": "titulo",
+            "rotulo": "Talento",
+            "chave": "talento_secao",
+            "ajuda": "",
+            "largura": "inteira",
+            "soMestre": false,
+            "noCard": false
+          },
+          {
+            "id": "icon-027",
+            "tipo": "texto",
+            "rotulo": "Talento",
+            "chave": "talento",
+            "ajuda": "",
+            "largura": "inteira",
+            "soMestre": false,
+            "noCard": false
+          },
+          {
+            "id": "icon-028",
+            "tipo": "texto_longo",
+            "rotulo": "Descrição",
+            "chave": "descricao_talento",
+            "ajuda": "",
+            "largura": "inteira",
+            "soMestre": false,
+            "noCard": false
+          },
+          {
+            "id": "icon-029",
+            "tipo": "titulo",
+            "rotulo": "Classe e emblemas",
+            "chave": "classe_emblemas",
+            "ajuda": "",
+            "largura": "inteira",
+            "soMestre": false,
+            "noCard": false
+          },
+          {
+            "id": "icon-030",
+            "tipo": "texto",
+            "rotulo": "Classe",
+            "chave": "classe",
+            "ajuda": "Ex.: O Reservado (+2 Calma, +1 Intelecto, −1 Carisma). Só o mestre troca.",
+            "largura": "inteira",
+            "soMestre": true,
+            "noCard": false
+          },
+          {
+            "id": "icon-031",
+            "tipo": "lista",
+            "rotulo": "Emblemas equipados",
+            "chave": "emblemas",
+            "ajuda": "Até 3. Só os equipados valem nas rolagens.",
+            "largura": "inteira",
+            "soMestre": false,
+            "noCard": false
+          }
+        ],
+        "layout": {
+          "computador": [
+            {
+              "i": "icon-001",
+              "x": 0,
+              "y": 0,
+              "w": 4,
+              "h": 11
+            },
+            {
+              "i": "icon-002",
+              "x": 4,
+              "y": 0,
+              "w": 8,
+              "h": 1
+            },
+            {
+              "i": "icon-003",
+              "x": 4,
+              "y": 1,
+              "w": 4,
+              "h": 2
+            },
+            {
+              "i": "icon-004",
+              "x": 8,
+              "y": 1,
+              "w": 4,
+              "h": 2
+            },
+            {
+              "i": "icon-005",
+              "x": 4,
+              "y": 3,
+              "w": 4,
+              "h": 2
+            },
+            {
+              "i": "icon-006",
+              "x": 8,
+              "y": 3,
+              "w": 4,
+              "h": 2
+            },
+            {
+              "i": "icon-007",
+              "x": 4,
+              "y": 5,
+              "w": 4,
+              "h": 2
+            },
+            {
+              "i": "icon-008",
+              "x": 4,
+              "y": 7,
+              "w": 8,
+              "h": 1
+            },
+            {
+              "i": "icon-009",
+              "x": 4,
+              "y": 8,
+              "w": 8,
+              "h": 5
+            },
+            {
+              "i": "icon-010",
+              "x": 4,
+              "y": 13,
+              "w": 8,
+              "h": 5
+            },
+            {
+              "i": "icon-011",
+              "x": 4,
+              "y": 18,
+              "w": 8,
+              "h": 5
+            },
+            {
+              "i": "icon-012",
+              "x": 4,
+              "y": 23,
+              "w": 8,
+              "h": 5
+            },
+            {
+              "i": "icon-013",
+              "x": 4,
+              "y": 28,
+              "w": 8,
+              "h": 5
+            },
+            {
+              "i": "icon-014",
+              "x": 4,
+              "y": 33,
+              "w": 8,
+              "h": 1
+            },
+            {
+              "i": "icon-015",
+              "x": 4,
+              "y": 34,
+              "w": 4,
+              "h": 2
+            },
+            {
+              "i": "icon-016",
+              "x": 8,
+              "y": 34,
+              "w": 4,
+              "h": 3
+            },
+            {
+              "i": "icon-017",
+              "x": 4,
+              "y": 37,
+              "w": 4,
+              "h": 3
+            },
+            {
+              "i": "icon-025",
+              "x": 4,
+              "y": 40,
+              "w": 8,
+              "h": 17
+            },
+            {
+              "i": "icon-026",
+              "x": 4,
+              "y": 57,
+              "w": 8,
+              "h": 1
+            },
+            {
+              "i": "icon-027",
+              "x": 4,
+              "y": 58,
+              "w": 8,
+              "h": 2
+            },
+            {
+              "i": "icon-028",
+              "x": 4,
+              "y": 60,
+              "w": 8,
+              "h": 4
+            },
+            {
+              "i": "icon-029",
+              "x": 4,
+              "y": 64,
+              "w": 8,
+              "h": 1
+            },
+            {
+              "i": "icon-030",
+              "x": 4,
+              "y": 65,
+              "w": 8,
+              "h": 3
+            },
+            {
+              "i": "icon-031",
+              "x": 4,
+              "y": 68,
+              "w": 8,
+              "h": 7
+            }
+          ],
+          "encaixe": true
+        }
+      },
+      {
+        "id": "icon-pagina-inventario",
+        "titulo": "Inventário",
+        "blocos": [
+          {
+            "id": "icon-032",
+            "tipo": "inventario",
+            "rotulo": "Bolsos",
+            "chave": "bolsos",
+            "ajuda": "Até 5 itens. Vão com o personagem.",
+            "largura": "inteira",
+            "soMestre": false,
+            "noCard": false,
+            "categorias": [
+              "Consumíveis",
+              "Mochilas",
+              "Outros"
+            ],
+            "mostrarPeso": false
+          },
+          {
+            "id": "icon-033",
+            "tipo": "inventario",
+            "rotulo": "Mochila",
+            "chave": "mochila",
+            "ajuda": "Só existe com uma mochila vestida.",
+            "largura": "inteira",
+            "soMestre": false,
+            "noCard": false,
+            "categorias": [
+              "Consumíveis",
+              "Mochilas",
+              "Outros"
+            ],
+            "mostrarPeso": false
+          },
+          {
+            "id": "icon-034",
+            "tipo": "inventario",
+            "rotulo": "Casa",
+            "chave": "casa",
+            "ajuda": "Até 20 itens. Para doar ou trocar, leve antes para os bolsos.",
+            "largura": "inteira",
+            "soMestre": false,
+            "noCard": false,
+            "categorias": [
+              "Consumíveis",
+              "Mochilas",
+              "Outros"
+            ],
+            "mostrarPeso": false
+          }
+        ],
+        "layout": {
+          "computador": [
+            {
+              "i": "icon-032",
+              "x": 0,
+              "y": 0,
+              "w": 4,
+              "h": 14
+            },
+            {
+              "i": "icon-033",
+              "x": 4,
+              "y": 0,
+              "w": 4,
+              "h": 14
+            },
+            {
+              "i": "icon-034",
+              "x": 8,
+              "y": 0,
+              "w": 4,
+              "h": 14
+            }
+          ],
+          "encaixe": true
+        }
+      },
+      {
+        "id": "icon-pagina-npcs",
+        "titulo": "NPCs",
+        "blocos": [
+          {
+            "id": "icon-035",
+            "tipo": "lista",
+            "rotulo": "Relações com NPCs",
+            "chave": "relacoes",
+            "ajuda": "Uma por linha: nome — Amizade, Romance, Rivalidade ou Família — nível (ex.: Estranho).",
+            "largura": "inteira",
+            "soMestre": false,
+            "noCard": false
+          }
+        ],
+        "layout": {
+          "computador": [
+            {
+              "i": "icon-035",
+              "x": 0,
+              "y": 0,
+              "w": 12,
+              "h": 12
+            }
+          ],
+          "encaixe": true
+        }
+      }
+    ]
+  }
+}
