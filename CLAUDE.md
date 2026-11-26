@@ -9,6 +9,7 @@ Site privado de RPG de mesa para um grupo de amigos. Idioma do projeto e da inte
 - `docs/acesso.md` — login com nome cadastrado + senha do grupo (senha em variável de ambiente).
 - `docs/sistemas/metrish/` — caso de teste real para validar o construtor.
 - `docs/backlog.md` — prioridades por fase.
+- `docs/publicar.md` — como colocar o site no ar (Supabase + Vercel).
 - `referencias/` — capturas de outros sites, só para inspiração.
 - `site/` — código do site (Next.js 16; leia `site/AGENTS.md` e `site/README.md`). Next 16 tem mudanças: `proxy.ts` no lugar de middleware, `cookies()` assíncrono, Cache Components ligado. Consulte `site/node_modules/next/dist/docs/` antes de usar APIs do Next.
 - `docs/interface-celular.md` — toda tela nova precisa funcionar no celular (mobile primeiro).

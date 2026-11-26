@@ -9,6 +9,10 @@ const scryptAsync = promisify(scrypt) as (senha: string, sal: Buffer, tamanho: n
 export function senhaDoGrupoConfere(tentativa: string): boolean {
   const senha = process.env.SENHA_GRUPO;
   if (!senha) throw new Error("SENHA_GRUPO precisa estar configurada.");
+  // Na internet, uma senha curta (como 1234) deixa qualquer um entrar adivinhando um nome cadastrado.
+  if (process.env.NODE_ENV === "production" && senha.length < 10) {
+    throw new Error("Em produção, SENHA_GRUPO precisa ter pelo menos 10 caracteres.");
+  }
   const a = createHash("sha256").update(tentativa).digest();
   const b = createHash("sha256").update(senha).digest();
   return timingSafeEqual(a, b);
