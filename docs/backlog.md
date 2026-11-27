@@ -142,3 +142,9 @@ Base: `construtor-de-sistemas.md` e `acesso.md`. Caso de teste: Metrish System (
 - [x] AUD-001: tokens com chave e audiência por finalidade (pre_sessao não vale como sessão).
 - [x] AUD-002: senha própria obrigatória em produção (tela /criar-senha).
 - [ ] AUD-003 a AUD-013 (limite por cf-connecting-ip e por conta, versão de sessão, reautenticação, bônus no servidor, backup, cabeçalhos, origem fixa).
+
+## Mesa e fichas (26/11/2026)
+- [x] Painel "Dados & rolagens" (botão flutuante na ficha, na mesa e no mapa): d4 a d100, quantidade, modificador, fórmula livre (na ficha aceita campos), rolagem secreta do mestre
+- [x] Rolagens sorteadas no servidor e visíveis para todos da mesa (aviso quando alguém rola); fecha AUD-011
+- [x] Barras: atual e máximo digitáveis também em porcentagem; vida/vitais podem ficar negativos (ficha, combate, tokens, Escudo)
+- [x] Aba Jogadores: busca por nome e perfil público (estatísticas sem rolagens secretas, mesas em comum)

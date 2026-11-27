@@ -1,3 +1,4 @@
+import { PainelRolagens } from "@/components/mesa/PainelRolagens";
 import { notFound } from "next/navigation";
 import { MapaMesa } from "@/components/mesa/MapaMesa";
 import { exigirUsuario } from "@/lib/auth/dal";
@@ -30,6 +31,7 @@ export default async function PaginaMapa({ params }: PageProps<"/mesas/[id]/mapa
   if (!estado.mapa) notFound();
 
   return (
+    <>
     <MapaMesa
       mesaId={mesa.id}
       nomeMesa={mesa.nome}
@@ -44,5 +46,7 @@ export default async function PaginaMapa({ params }: PageProps<"/mesas/[id]/mapa
       rolagens={rolagens}
       temIniciativa={Boolean(def?.regras.iniciativa)}
     />
+    <PainelRolagens mesaId={mesa.id} alvo={papel === "mestre" || papel === "jogador" ? { mesaId: mesa.id } : null} meuId={usuario.id} />
+    </>
   );
 }

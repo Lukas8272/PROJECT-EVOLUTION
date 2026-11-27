@@ -5,10 +5,14 @@ import type { ResultadoResolvido } from "@/lib/dados/resolver";
 import { CampoCartoes } from "./CampoCartoes";
 import { CampoAcao, CampoInventario, CampoLista, CampoPericias, CampoRecurso, CampoRolagem } from "./CamposExtras";
 import { FolhaRolagem } from "./FolhaRolagem";
+import { avisarRolagem, ContextoRolagem } from "./rolagemServidor";
+import { rolarTeste } from "@/app/(app)/rolagens/actions";
+import type { AlvoRolagem } from "@/lib/dados/registro";
 import { LinhaBonus } from "./LinhaBonus";
 import { BarraEdicao, PainelCartao, type Tamanho } from "./PainelEdicao";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { lerBarra, limitarAtual, textoBarra } from "@/lib/sistemas/barras";
 import { calcularFicha, chaveBonus, type ResultadoCalculo } from "@/lib/sistemas/calculos";
 import {
   COLUNAS,
@@ -53,25 +57,16 @@ interface Props {
   /** Força um dispositivo. Sem isso, a ficha escolhe pela largura disponível. */
   dispositivo?: Dispositivo;
   aoMudarLayout?: (paginaId: string, dispositivo: Dispositivo, itens: ItemLayout[]) => void;
-  /** Guarda cada rolagem (histórico e estatísticas da conta). Sem isso, a rolagem só aparece na tela. */
-  registrarRolagem?: (dados: RolagemParaRegistro) => Promise<void>;
+  /**
+   * Onde sortear e guardar as rolagens (servidor: histórico, estatísticas e painel da mesa).
+   * Sem isso, rola só no navegador (prévia do construtor).
+   */
+  alvoRolagem?: AlvoRolagem;
   /** Guarda no navegador o modo limpo e os campos escondidos desta ficha (ex.: id do sistema). */
   chavePreferencias?: string;
   /** Aparência salva no personagem. Com ela, as preferências vão para o servidor em vez do navegador. */
   aparencia?: AparenciaFicha;
   aoMudarAparencia?: (aparencia: AparenciaFicha) => void;
-}
-
-export interface RolagemParaRegistro {
-  rotulo: string;
-  regra: "somar" | "abaixo";
-  lados: number;
-  dados: number[];
-  escolhido: number;
-  total: number;
-  faixa: string | null;
-  especiais: string[];
-  sucesso: boolean | null;
 }
 
 export const COR_BARRA: Record<CorBarra, string> = {
@@ -95,7 +90,7 @@ export function FichaVisual({
   modo = "jogar",
   dispositivo,
   aoMudarLayout,
-  registrarRolagem,
+  alvoRolagem,
   chavePreferencias,
   aparencia,
   aoMudarAparencia,
@@ -214,6 +209,7 @@ export function FichaVisual({
   const abrirRolagem = (rotulo: string, atributo: number | null) => setRolando({ rotulo, atributo });
 
   return (
+    <ContextoRolagem.Provider value={alvoRolagem ?? null}>
     <div className={`space-y-4 ${pessoal.compacto && !editando ? "ficha-compacta" : ""}`}>
       {modo === "jogar" && !editando && (
         <div className="flex flex-wrap items-center gap-2" data-sem-selecao>
@@ -282,20 +278,9 @@ export function FichaVisual({
           aoRolar={(r) => {
             setHistorico((h) => [r, ...h].slice(0, 30));
             setCadencia(r.proximaCadencia);
-            registrarRolagem?.({
-              rotulo: r.rotulo,
-              regra: r.regra,
-              lados: r.lados,
-              dados: r.teste.dados,
-              escolhido: r.teste.escolhido,
-              total: r.total,
-              faixa: r.leitura.faixa,
-              especiais: r.leitura.especiais,
-              sucesso: r.sucesso,
-            }).catch(() => {
-              // Falhar ao guardar não pode atrapalhar a rolagem na mesa.
-            });
+            if (alvoRolagem) avisarRolagem();
           }}
+          rolarNoServidor={alvoRolagem ? (pedido) => rolarTeste(alvoRolagem, pedido) : undefined}
           aoFechar={() => setRolando(null)}
         />
       )}
@@ -432,6 +417,7 @@ export function FichaVisual({
         </div>
       )}
     </div>
+    </ContextoRolagem.Provider>
   );
 
   function renderizarBloco(bloco: Bloco, sufixo: string) {
@@ -887,20 +873,32 @@ function CampoBarra({
   /** Máximo vindo da fórmula do construtor (a barra segue sozinha). */
   maximoCalculado?: number;
 }) {
-  const v: ValorBarra =
-    valor && typeof valor === "object" && !Array.isArray(valor) ? valor : { atual: bloco.maximo, maximo: bloco.maximo };
-  const maximo = bloco.porcentagem ? 100 : (maximoCalculado ?? Math.max(1, v.maximo));
-  const atual = Math.min(Math.max(0, v.atual), maximo);
-  const fracao = atual / maximo;
+  const leitura = lerBarra(bloco, valor, maximoCalculado);
+  const { atual, maximo, fracao, negativo } = leitura;
   const cor = `var(--acento-bloco, ${COR_BARRA[bloco.cor]})`;
-  const definir = (novo: Partial<ValorBarra>) => mudar(bloco.chave, { atual, maximo, ...novo });
+  const definir = (novo: Partial<ValorBarra>) => {
+    const max = Math.max(1, novo.maximo ?? maximo);
+    mudar(bloco.chave, { maximo: max, atual: limitarAtual(novo.atual ?? atual, max) });
+  };
+  const texto = textoBarra(leitura, bloco.porcentagem);
 
   return (
     <div className="cartao-rpg h-full overflow-hidden p-3" style={{ "--acento": cor } as CSSProperties}>
-      <div className="mb-2 flex items-center justify-between">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <Rotulo bloco={bloco} travado={travado} />
-        <span className="text-sm font-semibold tabular-nums">
-          {bloco.porcentagem ? `${Math.round(fracao * 100)}%` : `${atual} / ${maximo}`}
+        <span className="flex items-center gap-1 text-sm">
+          <NumeroBarra rotulo={`${bloco.rotulo} atual`} valor={atual} travado={travado} negativo={negativo} aoMudar={(n) => definir({ atual: n })} />
+          <span className="text-texto-apagado">/</span>
+          {maximoCalculado !== undefined ? (
+            <span className="w-14 text-center font-semibold tabular-nums" title={`Calculado: ${bloco.formulaMaximo}`}>
+              {maximo}
+            </span>
+          ) : (
+            <NumeroBarra rotulo={`${bloco.rotulo} máximo`} valor={maximo} travado={travado} minimo={1} aoMudar={(n) => definir({ maximo: n })} />
+          )}
+          {bloco.porcentagem && (
+            <strong className={`ml-1 min-w-11 text-right tabular-nums ${negativo ? "text-perigo" : ""}`}>{leitura.porcento}%</strong>
+          )}
         </span>
       </div>
       <div className="flex items-center gap-2">
@@ -908,18 +906,19 @@ function CampoBarra({
           type="button"
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-painel-elevado text-texto disabled:opacity-40"
           aria-label={`Diminuir ${bloco.rotulo}`}
-          disabled={travado || atual <= 0}
+          disabled={travado}
           onClick={() => definir({ atual: atual - 1 })}
         >
           <Minus className="h-4 w-4" aria-hidden />
         </button>
         <div
-          className="relative h-7 flex-1 overflow-hidden rounded-sm border border-black/60 bg-fundo"
+          className={`relative h-7 flex-1 overflow-hidden rounded-sm border bg-fundo ${negativo ? "border-perigo/80" : "border-black/60"}`}
           role="meter"
           aria-label={bloco.rotulo}
-          aria-valuemin={0}
+          aria-valuemin={Math.min(0, atual)}
           aria-valuemax={maximo}
           aria-valuenow={atual}
+          aria-valuetext={texto}
         >
           <div
             className="h-full transition-all"
@@ -929,8 +928,10 @@ function CampoBarra({
               boxShadow: `0 0 14px -2px ${cor}`,
             }}
           />
-          <span className="absolute inset-0 flex items-center justify-center text-xs font-bold tabular-nums text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.9)]">
-            {bloco.porcentagem ? `${Math.round(fracao * 100)}%` : `${atual} / ${maximo}`}
+          <span
+            className={`absolute inset-0 flex items-center justify-center text-xs font-bold tabular-nums [text-shadow:0_1px_2px_rgb(0_0_0/0.9)] ${negativo ? "text-perigo" : "text-white"}`}
+          >
+            {texto}
           </span>
         </div>
         <button
@@ -943,36 +944,52 @@ function CampoBarra({
           <Plus className="h-4 w-4" aria-hidden />
         </button>
       </div>
-      {!bloco.porcentagem && (
-        <div className="mt-2 flex items-center justify-center gap-2 text-sm">
-          <input
-            type="number"
-            inputMode="numeric"
-            aria-label={`${bloco.rotulo} atual`}
-            className="campo w-20 py-1.5 text-center"
-            value={atual}
-            disabled={travado}
-            onChange={(e) => definir({ atual: Number(e.target.value) })}
-          />
-          <span className="text-texto-apagado">/</span>
-          {maximoCalculado !== undefined ? (
-            <span className="w-20 text-center font-semibold tabular-nums" title={`Calculado: ${bloco.formulaMaximo}`}>
-              {maximo}
-            </span>
-          ) : (
-            <input
-              type="number"
-              inputMode="numeric"
-              aria-label={`${bloco.rotulo} máximo`}
-              className="campo w-20 py-1.5 text-center"
-              value={maximo}
-              disabled={travado}
-              onChange={(e) => definir({ maximo: Math.max(1, Number(e.target.value)) })}
-            />
-          )}
-        </div>
-      )}
       {ajuda}
     </div>
+  );
+}
+
+/**
+ * Campo numérico da barra que aceita digitar "-" antes do número (negativo):
+ * guarda o texto enquanto a pessoa digita e só manda números válidos.
+ */
+function NumeroBarra({
+  rotulo,
+  valor,
+  travado,
+  negativo = false,
+  minimo,
+  aoMudar,
+}: {
+  rotulo: string;
+  valor: number;
+  travado: boolean;
+  negativo?: boolean;
+  minimo?: number;
+  aoMudar: (n: number) => void;
+}) {
+  const [texto, setTexto] = useState(String(valor));
+  const [focado, setFocado] = useState(false);
+  const mostrado = focado ? texto : String(valor);
+  return (
+    <input
+      type="text"
+      inputMode="numeric"
+      aria-label={rotulo}
+      className={`campo w-14 px-1 py-1 text-center text-sm tabular-nums ${negativo ? "text-perigo" : ""}`}
+      value={mostrado}
+      disabled={travado}
+      onFocus={() => {
+        setTexto(String(valor));
+        setFocado(true);
+      }}
+      onBlur={() => setFocado(false)}
+      onChange={(e) => {
+        const limpo = e.target.value.replace(/[^\d-]/g, "").replace(/(?!^)-/g, "").slice(0, 8);
+        setTexto(limpo);
+        const n = Number(limpo);
+        if (limpo !== "" && limpo !== "-" && Number.isFinite(n)) aoMudar(minimo !== undefined ? Math.max(minimo, n) : n);
+      }}
+    />
   );
 }

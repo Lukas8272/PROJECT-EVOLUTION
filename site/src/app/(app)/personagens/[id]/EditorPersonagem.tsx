@@ -3,7 +3,7 @@
 import { ArrowLeft, Check, CloudOff, ImageIcon, ImagePlus, Loader2, Radio, Trash2, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FichaVisual, type RolagemParaRegistro } from "@/components/ficha/FichaVisual";
+import { FichaVisual } from "@/components/ficha/FichaVisual";
 import { BANNER_PADRAO, type AjustesBanner, type AparenciaFicha, type MudancaPersonagem } from "@/lib/db/tipos";
 import type { Definicao, ValorCampo, ValoresFicha } from "@/lib/sistemas/definicao";
 import { EditorFoto } from "../../conta/EditorFoto";
@@ -25,7 +25,6 @@ interface Props {
   voltarPara: string;
   /** "mestre" quando quem abriu é o mestre da mesa (edita os campos só do mestre). */
   papel: "mestre" | "jogador";
-  registrarRolagem: (dados: RolagemParaRegistro) => Promise<void>;
 }
 
 type Estado = "salvo" | "pendente" | "salvando" | "erro";
@@ -37,7 +36,7 @@ const ESPERA_MS = 800;
 /** De quanto em quanto tempo a ficha pergunta ao servidor se algo mudou. */
 const INTERVALO_AO_VIVO_MS = 3000;
 
-export function EditorPersonagem({ id, nomeSistema, definicao, inicial, salvar, remover, voltarPara, papel, registrarRolagem, lerAoVivo }: Props) {
+export function EditorPersonagem({ id, nomeSistema, definicao, inicial, salvar, remover, voltarPara, papel, lerAoVivo }: Props) {
   const [nome, setNome] = useState(inicial.nome);
   const [retrato, setRetrato] = useState(inicial.retratoUrl);
   const [valores, setValores] = useState<ValoresFicha>(inicial.valores);
@@ -292,7 +291,7 @@ export function EditorPersonagem({ id, nomeSistema, definicao, inicial, salvar, 
         valores={valores}
         aoMudar={mudarValor}
         papel={papel}
-        registrarRolagem={registrarRolagem}
+        alvoRolagem={{ personagemId: id }}
         aparencia={inicial.aparencia}
         aoMudarAparencia={(aparencia) => salvarAparencia({ ...aparencia, banner: aparenciaAtual.current.banner })}
       />

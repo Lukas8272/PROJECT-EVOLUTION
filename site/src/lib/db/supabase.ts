@@ -104,7 +104,9 @@ interface LinhaRolagem {
   personagem_id: string | null;
   descricao: string;
   total: number;
-  detalhes: Pick<Rolagem, "regra" | "lados" | "dados" | "escolhido" | "faixa" | "especiais" | "sucesso">;
+  expressao: string;
+  detalhes: Pick<Rolagem, "regra" | "lados" | "dados" | "escolhido" | "faixa" | "especiais" | "sucesso"> &
+    Partial<Pick<Rolagem, "detalhe" | "secreta" | "fisico">>;
   criado_em: string;
 }
 
@@ -117,6 +119,10 @@ const paraRolagem = (l: LinhaRolagem): Rolagem => ({
   rotulo: l.descricao,
   total: Number(l.total),
   ...l.detalhes,
+  expressao: l.expressao,
+  detalhe: l.detalhes.detalhe ?? "",
+  secreta: l.detalhes.secreta ?? false,
+  fisico: l.detalhes.fisico ?? false,
   criadoEm: l.criado_em,
 });
 
@@ -303,7 +309,7 @@ export const bancoSupabase: Banco = {
   },
 
   async registrarRolagem(nova) {
-    const { rotulo, total, usuarioId, sistemaId, campanhaId, personagemId, ...detalhes } = nova;
+    const { rotulo, total, usuarioId, sistemaId, campanhaId, personagemId, expressao, ...detalhes } = nova;
     const { data, error } = await cliente()
       .from("rolagens")
       .insert({
@@ -312,7 +318,7 @@ export const bancoSupabase: Banco = {
         campanha_id: campanhaId,
         personagem_id: personagemId,
         descricao: rotulo,
-        expressao: `d${detalhes.lados}`,
+        expressao,
         total,
         detalhes,
       })
@@ -328,6 +334,17 @@ export const bancoSupabase: Banco = {
       .eq("usuario_id", usuarioId)
       .order("criado_em", { ascending: false })
       .limit(5000)
+      .returns<LinhaRolagem[]>();
+    if (error) throw error;
+    return data.map(paraRolagem);
+  },
+  async listarRolagensDaMesa(mesaId, limite) {
+    const { data, error } = await cliente()
+      .from("rolagens")
+      .select("*")
+      .eq("campanha_id", mesaId)
+      .order("criado_em", { ascending: false })
+      .limit(limite)
       .returns<LinhaRolagem[]>();
     if (error) throw error;
     return data.map(paraRolagem);

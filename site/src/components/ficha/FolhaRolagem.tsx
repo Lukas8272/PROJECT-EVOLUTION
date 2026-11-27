@@ -3,7 +3,7 @@
 import { Dices, Minus, Plus, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ErroExpressao } from "@/lib/dados/expressao";
-import { descreverTeste, resolverTeste, type ResultadoResolvido } from "@/lib/dados/resolver";
+import { descreverTeste, resolverTeste, type PedidoTeste, type ResultadoResolvido } from "@/lib/dados/resolver";
 import { quantidadeDeDados, type Modo } from "@/lib/dados/teste";
 import type { Regras } from "@/lib/sistemas/definicao";
 
@@ -15,19 +15,22 @@ interface Props {
   historico: ResultadoResolvido[];
   aoRolar: (resultado: ResultadoResolvido) => void;
   aoFechar: () => void;
+  /** Sorteio no servidor (a mesa vê). Sem ele, rola só no navegador (prévia do construtor). */
+  rolarNoServidor?: (pedido: PedidoTeste) => Promise<{ ok: true; resultado: ResultadoResolvido } | { ok: false; erro: string }>;
 }
 
 /**
  * Janela de rolagem: no celular sobe de baixo (ao alcance do polegar);
  * no computador aparece centralizada. Fecha com Esc ou tocando fora.
  */
-export function FolhaRolagem({ regras, rotulo, atributo, cadencia, historico, aoRolar, aoFechar }: Props) {
+export function FolhaRolagem({ regras, rotulo, atributo, cadencia, historico, aoRolar, aoFechar, rolarNoServidor }: Props) {
   const [modo, setModo] = useState<Modo>("normal");
   const [modificador, setModificador] = useState(0);
   const [fisico, setFisico] = useState(false);
   const [dadosDigitados, setDadosDigitados] = useState<string[]>([""]);
   const [resultado, setResultado] = useState<ResultadoResolvido | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
   const botaoRolar = useRef<HTMLButtonElement>(null);
 
   const quantidade = quantidadeDeDados(regras.vantagem ? modo : "normal");
@@ -45,7 +48,8 @@ export function FolhaRolagem({ regras, rotulo, atributo, cadencia, historico, ao
     setDadosDigitados((d) => Array.from({ length: quantidadeDeDados(m) }, (_, i) => d[i] ?? ""));
   }
 
-  function rolar() {
+  async function rolar() {
+    if (enviando) return;
     setErro(null);
     try {
       const dadosFisicos = fisico ? dadosDigitados.map((d) => Number(d)) : undefined;
@@ -53,13 +57,25 @@ export function FolhaRolagem({ regras, rotulo, atributo, cadencia, historico, ao
         setErro(quantidade === 1 ? "Digite o número que saiu no dado." : "Digite os números que saíram nos dados.");
         return;
       }
-      const r = resolverTeste(regras, { rotulo, atributo, modificador, modo, dadosFisicos, cadencia });
+      const pedido: PedidoTeste = { rotulo, atributo, modificador, modo, dadosFisicos, cadencia };
+      let r: ResultadoResolvido;
+      if (rolarNoServidor) {
+        setEnviando(true);
+        const resposta = await rolarNoServidor(pedido).finally(() => setEnviando(false));
+        if (!resposta.ok) {
+          setErro(resposta.erro);
+          return;
+        }
+        r = resposta.resultado;
+      } else {
+        r = resolverTeste(regras, pedido);
+      }
       setResultado(r);
       aoRolar(r);
       if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate?.(30);
       if (fisico) setDadosDigitados(Array.from({ length: quantidade }, () => ""));
     } catch (e) {
-      setErro(e instanceof ErroExpressao ? e.message : "Não foi possível rolar.");
+      setErro(e instanceof ErroExpressao ? e.message : rolarNoServidor ? "Sem conexão com o servidor. Tente de novo." : "Não foi possível rolar.");
     }
   }
 
@@ -195,7 +211,7 @@ export function FolhaRolagem({ regras, rotulo, atributo, cadencia, historico, ao
             </p>
           )}
 
-          <button ref={botaoRolar} type="button" onClick={rolar} className="botao w-full py-4 text-lg">
+          <button ref={botaoRolar} type="button" onClick={rolar} disabled={enviando} className="botao w-full py-4 text-lg disabled:opacity-70">
             <Dices className="h-5 w-5" aria-hidden /> Rolar
           </button>
 

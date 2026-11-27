@@ -1,4 +1,4 @@
-import { BookOpen, CircleUserRound, Dices, Shield, Swords, Users, type LucideIcon } from "lucide-react";
+import { BookOpen, CircleUserRound, Contact, Dices, Shield, Swords, Users, type LucideIcon } from "lucide-react";
 
 export interface ItemNavegacao {
   href: string;
@@ -17,6 +17,7 @@ export const ITENS_NAVEGACAO: ItemNavegacao[] = [
   { href: "/personagens", rotulo: "Fichas", curto: "Fichas", icone: BookOpen },
   { href: "/mesas", rotulo: "Mesas", curto: "Mesas", icone: Swords },
   { href: "/escudo", rotulo: "Escudo do Mestre", curto: "Escudo", icone: Shield },
+  { href: "/jogadores", rotulo: "Jogadores", curto: "Perfis", icone: Contact },
   { href: "/usuarios", rotulo: "Usuários", curto: "Amigos", icone: Users, soDono: true },
   { href: "/conta", rotulo: "Minha conta", curto: "Conta", icone: CircleUserRound, soComputador: true },
 ];

@@ -57,8 +57,8 @@ describe("botão de ação", () => {
   const def = definicaoCom("barra", "recurso", "numero");
   const [barra, recurso, numero] = def.paginas[0].blocos as [BlocoDe<"barra">, BlocoDe<"recurso">, BlocoDe<"numero">];
 
-  it("gasta e enche uma barra sem passar de 0 nem do máximo", () => {
-    expect(aplicarAcao({ operacao: "somar", quantidade: -30 }, barra, { atual: 20, maximo: 100 })).toEqual({ atual: 0, maximo: 100 });
+  it("gasta e enche uma barra: pode ficar negativa, não passa do máximo", () => {
+    expect(aplicarAcao({ operacao: "somar", quantidade: -30 }, barra, { atual: 20, maximo: 100 })).toEqual({ atual: -10, maximo: 100 });
     expect(aplicarAcao({ operacao: "somar", quantidade: 50 }, barra, { atual: 80, maximo: 100 })).toEqual({ atual: 100, maximo: 100 });
     expect(aplicarAcao({ operacao: "encher", quantidade: 0 }, barra, { atual: 5, maximo: 60 })).toEqual({ atual: 60, maximo: 60 });
   });

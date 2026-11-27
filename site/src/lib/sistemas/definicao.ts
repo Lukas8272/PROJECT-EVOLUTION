@@ -1,3 +1,4 @@
+import { MINIMO_BARRA } from "./barras";
 import { z } from "zod";
 
 /**
@@ -535,7 +536,8 @@ export function alvosDeAcao(def: Definicao): BlocoAlvo[] {
 }
 
 /**
- * Novo valor do alvo depois de um botão de ação. Barra e recurso ficam entre 0 e o máximo;
+ * Novo valor do alvo depois de um botão de ação. Barra não passa do máximo e pode ficar negativa;
+ * recurso fica entre 0 e o máximo;
  * número respeita o mínimo e o máximo do campo.
  */
 export function aplicarAcao(
@@ -547,8 +549,8 @@ export function aplicarAcao(
   switch (alvo.tipo) {
     case "barra": {
       const v = atual && typeof atual === "object" && !Array.isArray(atual) ? atual : { atual: alvo.maximo, maximo: alvo.maximo };
-      const maximo = alvo.porcentagem ? 100 : v.maximo;
-      return { atual: acao.operacao === "encher" ? maximo : limitar(v.atual + acao.quantidade, 0, maximo), maximo };
+      const maximo = v.maximo > 0 ? v.maximo : alvo.maximo;
+      return { atual: acao.operacao === "encher" ? maximo : limitar(v.atual + acao.quantidade, MINIMO_BARRA, maximo), maximo };
     }
     case "recurso": {
       const v = typeof atual === "number" ? atual : alvo.maximo;

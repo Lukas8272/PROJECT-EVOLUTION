@@ -66,13 +66,13 @@ describe("combate no mapa", () => {
     expect(sem.combate.ordem).toHaveLength(2);
   });
 
-  it("vida de monstro: só o mestre define; dano registrado desconta e não passa de 0", () => {
+  it("vida de monstro: só o mestre define; dano registrado desconta e pode ficar negativo", () => {
     const m = mesaComTres();
     const zumbi = m.tokens[2];
     expect(() => aplicarOperacao(m, { op: "vidaToken", tokenId: zumbi.id, maximo: 30 }, ctx("ana"))).toThrow(ErroMapa);
     const comVida = aplicarOperacao(m, { op: "vidaToken", tokenId: zumbi.id, maximo: 30 }, ctx("mestre", true));
     const ferido = registrarResultado(comVida, { texto: "Golpe", detalhe: "", autorId: "ana", efeito: { tokenId: zumbi.id, valor: -50 }, vidaNpc: true });
-    expect(ferido.tokens[2].vida).toEqual({ atual: 0, maximo: 30 });
+    expect(ferido.tokens[2].vida).toEqual({ atual: -20, maximo: 30 });
     expect(ferido.combate.log.at(-1)?.efeito).toEqual({ tokenId: zumbi.id, valor: -50 });
   });
 
@@ -83,12 +83,12 @@ describe("combate no mapa", () => {
 });
 
 describe("dano na ficha", () => {
-  it("usa a primeira barra e fica entre 0 e o máximo", () => {
+  it("usa a primeira barra, pode ficar negativa e não passa do máximo", () => {
     const def = definicaoInicial();
     const barra = novoBloco("barra", todasAsChaves(def));
     def.paginas[0].blocos.push(barra);
     expect(mudarVidaNaFicha(def, { [barra.chave]: { atual: 40, maximo: 100 } }, -15)).toMatchObject({ antes: 40, depois: 25 });
-    expect(mudarVidaNaFicha(def, { [barra.chave]: { atual: 10, maximo: 100 } }, -99)?.depois).toBe(0);
+    expect(mudarVidaNaFicha(def, { [barra.chave]: { atual: 10, maximo: 100 } }, -99)?.depois).toBe(-89);
     expect(mudarVidaNaFicha(def, {}, 500)?.depois).toBe(100);
   });
 

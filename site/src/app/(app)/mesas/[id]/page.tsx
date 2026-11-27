@@ -1,3 +1,4 @@
+import { PainelRolagens } from "@/components/mesa/PainelRolagens";
 import { LogOut, Map as IconeMapa, Shield, Trash2, UserPlus, X } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -41,6 +42,7 @@ export default async function PaginaMesa({ params }: PageProps<"/mesas/[id]">) {
 
   return (
     <div className="space-y-6">
+      <PainelRolagens mesaId={mesa.id} alvo={papel === "mestre" || papel === "jogador" ? { mesaId: mesa.id } : null} meuId={usuario.id} />
       <CabecalhoPagina
         voltar={<Link href="/mesas" className="text-texto-suave hover:text-texto">← Mesas</Link>}
         etiquetas={[

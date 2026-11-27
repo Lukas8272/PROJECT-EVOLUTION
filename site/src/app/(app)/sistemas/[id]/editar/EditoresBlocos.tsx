@@ -153,16 +153,13 @@ export function FormulaMaximo({ bloco, mudar, chaves }: { bloco: BlocoDe<"barra"
           value={bloco.formulaMaximo}
           maxLength={200}
           placeholder="10 + vigor * 2"
-          disabled={bloco.porcentagem}
           onChange={(e) => mudar({ formulaMaximo: e.target.value } as Partial<Bloco>)}
         />
       </label>
       <span className={`block text-xs ${erro ? "text-perigo" : "text-texto-apagado"}`}>
         {erro ?? "Com fórmula, o máximo segue os outros campos e o jogador não digita."}
       </span>
-      {!bloco.porcentagem && (
-        <ChipsVariaveis chaves={chaves} aoInserir={(n) => mudar({ formulaMaximo: juntar(bloco.formulaMaximo, n) } as Partial<Bloco>)} />
-      )}
+      <ChipsVariaveis chaves={chaves} aoInserir={(n) => mudar({ formulaMaximo: juntar(bloco.formulaMaximo, n) } as Partial<Bloco>)} />
     </div>
   );
 }

@@ -25,6 +25,23 @@
       "env": {
         "EXIGIR_SENHA_PROPRIA": "1"
       }
+    },
+    {
+      "name": "site-teste-copia",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "--prefix",
+        "site",
+        "next",
+        "dev",
+        "site",
+        "-p",
+        "3001"
+      ],
+      "port": 3001,
+      "env": {
+        "PASTA_DADOS": "C:/Users/brand/AppData/Local/Temp/claude/50e189a036e6daf5/21760385-fcaa-47de-b6b4-bd4dd1ffcb0f/scratchpad/dados-teste"
+      }
     }
   ]
 }

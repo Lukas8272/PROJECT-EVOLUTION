@@ -7,7 +7,6 @@ import { banco } from "@/lib/db";
 import { esquemaDefinicao } from "@/lib/sistemas/definicao";
 import { podeEditarSistema } from "@/lib/sistemas/permissoes";
 import { criarPersonagem } from "../../personagens/actions";
-import { registrarRolagem } from "../../rolagens/actions";
 
 export default async function PaginaSistema({ params }: PageProps<"/sistemas/[id]">) {
   const { id } = await params;
@@ -95,7 +94,7 @@ export default async function PaginaSistema({ params }: PageProps<"/sistemas/[id
           <FichaVisual
             definicao={lida.data}
             papel={podeEditar ? "mestre" : "jogador"}
-            registrarRolagem={registrarRolagem.bind(null, sistema.id)}
+            alvoRolagem={{ sistemaId: sistema.id }}
             chavePreferencias={sistema.id}
           />
         ) : (

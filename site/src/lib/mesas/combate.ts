@@ -1,5 +1,6 @@
 import { valoresSeguros } from "@/lib/personagens/validacao";
 import { calcularFicha } from "@/lib/sistemas/calculos";
+import { lerBarra, limitarAtual, MINIMO_BARRA } from "@/lib/sistemas/barras";
 import type { Definicao } from "@/lib/sistemas/definicao";
 import { LIMITE_LOG, novoIdMapa, type Combate, type EntradaLog, type Mapa } from "./mapa";
 
@@ -15,21 +16,18 @@ export function barraDeVida(def: Definicao | null) {
   return null;
 }
 
-/** Soma (cura) ou tira (dano) da barra de vida; fica entre 0 e o máximo. */
+/** Soma (cura) ou tira (dano) da barra de vida; não passa do máximo e pode ficar negativa. */
 export function mudarVidaNaFicha(def: Definicao | null, valores: Record<string, unknown>, delta: number) {
   const barra = barraDeVida(def);
   if (!barra) return null;
-  const bruto = valores[barra.chave];
-  const atualObj = bruto && typeof bruto === "object" && !Array.isArray(bruto) ? (bruto as { atual?: unknown; maximo?: unknown }) : {};
-  const guardado = typeof atualObj.maximo === "number" && atualObj.maximo > 0 ? atualObj.maximo : barra.maximo;
-  const maximo = barra.porcentagem ? 100 : (def ? calcularFicha(def, valoresSeguros(valores)).maximos[barra.chave] : undefined) ?? guardado;
-  const antes = Math.min(maximo, Math.max(0, typeof atualObj.atual === "number" ? atualObj.atual : maximo));
-  const depois = Math.min(maximo, Math.max(0, antes + delta));
+  const calculado = def ? calcularFicha(def, valoresSeguros(valores)).maximos[barra.chave] : undefined;
+  const { atual: antes, maximo } = lerBarra(barra, valores[barra.chave], calculado);
+  const depois = limitarAtual(antes + delta, maximo);
   return { chave: barra.chave, rotulo: barra.rotulo, antes, depois, maximo, valor: { atual: depois, maximo } };
 }
 
 export function mudarVidaDoToken(vida: { atual: number; maximo: number }, delta: number) {
-  return { ...vida, atual: Math.min(vida.maximo, Math.max(0, vida.atual + delta)) };
+  return { ...vida, atual: Math.min(vida.maximo, Math.max(MINIMO_BARRA, vida.atual + delta)) };
 }
 
 /** Maior iniciativa primeiro; quem não tem fica no fim, na ordem em que estava. */

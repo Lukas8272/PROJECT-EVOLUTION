@@ -56,7 +56,12 @@ export interface SegurancaUsuario {
 
 export const SEGURANCA_PADRAO: SegurancaUsuario = { email: null, senhaHash: null, totpSegredo: null, chaves: [] };
 
-/** Rolagem guardada para o histórico e as estatísticas. */
+/**
+ * Rolagem guardada para o histórico, as estatísticas e o painel da mesa.
+ * Sorteada sempre no servidor (exceto quando o sistema permite digitar o dado físico).
+ * - "somar"/"abaixo": teste de atributo pelas regras do sistema;
+ * - "livre": dados avulsos ou fórmula ("2d6 + 3", "d20 + Forca").
+ */
 export interface Rolagem {
   id: string;
   usuarioId: string;
@@ -64,7 +69,15 @@ export interface Rolagem {
   campanhaId: string | null;
   personagemId: string | null;
   rotulo: string;
-  regra: "somar" | "abaixo";
+  regra: "somar" | "abaixo" | "livre";
+  /** Fórmula curta: "d100 + 45", "2d6 + 3". */
+  expressao: string;
+  /** Como saiu: "2d6 [3, 5] + 3". */
+  detalhe: string;
+  /** Só o mestre da mesa vê. */
+  secreta: boolean;
+  /** Número digitado de um dado de verdade (o servidor não sorteou). */
+  fisico: boolean;
   lados: number;
   dados: number[];
   escolhido: number;
@@ -216,6 +229,8 @@ export interface Banco {
 
   registrarRolagem(rolagem: NovaRolagem): Promise<Rolagem>;
   listarRolagensDoUsuario(usuarioId: string): Promise<Rolagem[]>;
+  /** Últimas rolagens da mesa, da mais nova para a mais antiga. */
+  listarRolagensDaMesa(mesaId: string, limite: number): Promise<Rolagem[]>;
 
   listarSistemas(): Promise<Sistema[]>;
   buscarSistema(id: string): Promise<Sistema | null>;

@@ -92,7 +92,7 @@ export function calcularFicha(def: Definicao, valores: ValoresFicha): ResultadoC
 
   const maximos: Record<string, number> = {};
   for (const b of blocos) {
-    if (b.tipo !== "barra" || !b.formulaMaximo.trim() || b.porcentagem) continue;
+    if (b.tipo !== "barra" || !b.formulaMaximo.trim()) continue;
     try {
       maximos[b.chave] = Math.max(1, Math.round(avaliar(b.formulaMaximo, variaveis, semDados).total));
     } catch {

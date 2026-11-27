@@ -4,9 +4,9 @@ import { banco } from "@/lib/db";
 import { papelNaMesa, podeAbrirFicha } from "@/lib/mesas/permissoes";
 import { esquemaAparencia, valoresSeguros } from "@/lib/personagens/validacao";
 import { esquemaDefinicao } from "@/lib/sistemas/definicao";
-import { registrarRolagem } from "../../rolagens/actions";
 import { lerFichaAoVivo, removerPersonagem, salvarPersonagem } from "../actions";
 import { EditorPersonagem } from "./EditorPersonagem";
+import { PainelRolagens } from "@/components/mesa/PainelRolagens";
 import { APARENCIA_PADRAO } from "@/lib/db/tipos";
 
 export default async function PaginaPersonagem({ params }: PageProps<"/personagens/[id]">) {
@@ -29,6 +29,7 @@ export default async function PaginaPersonagem({ params }: PageProps<"/personage
   const aparencia = esquemaAparencia.safeParse(personagem.aparencia);
 
   return (
+    <>
     <EditorPersonagem
       id={personagem.id}
       sistemaId={sistema.id}
@@ -48,7 +49,9 @@ export default async function PaginaPersonagem({ params }: PageProps<"/personage
       // Mestre da mesa do personagem (mesmo sendo o dono) edita os campos e bônus "só do mestre".
       papel={papel === "mestre" ? "mestre" : "jogador"}
       voltarPara={personagem.campanhaId && !ehDono ? `/mesas/${personagem.campanhaId}` : `/sistemas/${sistema.id}`}
-      registrarRolagem={registrarRolagem.bind(null, sistema.id)}
     />
+    {/* Dados avulsos e rolagens de todos da mesa (se o personagem estiver em uma). */}
+    <PainelRolagens mesaId={personagem.campanhaId} alvo={{ personagemId: personagem.id }} meuId={usuario.id} naFicha />
+    </>
   );
 }

@@ -40,9 +40,15 @@ interface Arquivo {
   mapas: Record<string, unknown>;
 }
 
-const PASTA = path.join(process.cwd(), ".dados-dev");
+// PASTA_DADOS permite rodar uma cópia (testes) sem tocar no banco de verdade.
+const PASTA = process.env.PASTA_DADOS ? path.resolve(process.env.PASTA_DADOS) : path.join(process.cwd(), ".dados-dev");
 const CAMINHO = path.join(PASTA, "banco.json");
 /** Para o arquivo não crescer sem limite. */
+/** Rolagens guardadas antes dos campos novos (fórmula, detalhe, secreta…). */
+function completarRolagem(r: Rolagem): Rolagem {
+  return { ...r, expressao: r.expressao ?? `d${r.lados}`, detalhe: r.detalhe ?? "", secreta: r.secreta ?? false, fisico: r.fisico ?? false };
+}
+
 const MAX_ROLAGENS = 20_000;
 
 let fila: Promise<unknown> = Promise.resolve();
@@ -153,7 +159,15 @@ export const bancoLocal: Banco = {
     });
   },
   async listarRolagensDoUsuario(usuarioId) {
-    return (await ler()).rolagens.filter((r) => r.usuarioId === usuarioId).reverse();
+    return (await ler()).rolagens.filter((r) => r.usuarioId === usuarioId).reverse().map(completarRolagem);
+  },
+  async listarRolagensDaMesa(mesaId, limite) {
+    const saida: Rolagem[] = [];
+    const todas = (await ler()).rolagens;
+    for (let i = todas.length - 1; i >= 0 && saida.length < limite; i--) {
+      if (todas[i].campanhaId === mesaId) saida.push(completarRolagem(todas[i]));
+    }
+    return saida;
   },
 
   async listarSistemas() {

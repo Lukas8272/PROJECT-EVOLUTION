@@ -1,9 +1,8 @@
 "use client";
 
 import { ChevronDown, Copy, Dices, Plus, Search, Trash2 } from "lucide-react";
-import { useMemo, useState, type CSSProperties } from "react";
-import { avaliar, ErroExpressao, type ResultadoExpressao } from "@/lib/dados/expressao";
-import { variaveisDaFicha } from "@/lib/sistemas/calculos";
+import { useState, type CSSProperties } from "react";
+import { useRolarFormula, type ResultadoFormula } from "./rolagemServidor";
 import { formulaDoCartao, lerCartoes, tituloDoCartao } from "@/lib/sistemas/cartoes";
 import { novoId, type BlocoDe, type CampoCartao, type Definicao, type ItemCartao, type ValorCampo, type ValoresFicha } from "@/lib/sistemas/definicao";
 
@@ -34,7 +33,8 @@ export function CampoCartoes({
   const [aberto, setAberto] = useState<string | null>(null);
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<string | null>(null);
-  const [resultados, setResultados] = useState<Record<string, ResultadoExpressao | { erro: string }>>({});
+  const [resultados, setResultados] = useState<Record<string, ResultadoFormula>>({});
+  const rolarFormula = useRolarFormula(definicao, valores);
   const campoEscolha = bloco.campos.find((c) => c.tipo === "escolha" && c.opcoes.length > 0);
   const campoDescricao = bloco.campos.find((c) => c.tipo === "texto_longo");
   const definir = (lista: ItemCartao[]) => mudar(bloco.chave, lista);
@@ -42,15 +42,12 @@ export function CampoCartoes({
     definir(cartoes.map((c) => (c.id === id ? { ...c, valores: { ...c.valores, [chave]: v } } : c)));
 
   const termo = busca.trim().toLocaleLowerCase("pt-BR");
-  const visiveis = useMemo(
-    () =>
-      cartoes.filter((c) => {
-        if (filtro && campoEscolha && c.valores[campoEscolha.chave] !== filtro) return false;
-        if (!termo) return true;
-        return Object.values(c.valores).some((v) => String(v).toLocaleLowerCase("pt-BR").includes(termo));
-      }),
-    [cartoes, filtro, campoEscolha, termo],
-  );
+  const visiveis = cartoes.filter((c) => {
+    if (filtro && campoEscolha && c.valores[campoEscolha.chave] !== filtro) return false;
+    if (!termo) return true;
+    return Object.values(c.valores).some((v) => String(v).toLocaleLowerCase("pt-BR").includes(termo));
+  });
+
 
   function adicionar() {
     if (cartoes.length >= LIMITE_CARTOES) return;
@@ -60,15 +57,11 @@ export function CampoCartoes({
     setBusca("");
   }
 
-  function rolar(c: ItemCartao) {
+  async function rolar(c: ItemCartao) {
     const formula = formulaDoCartao(bloco, c);
     if (!formula) return;
-    try {
-      const r = avaliar(formula, definicao ? variaveisDaFicha(definicao, valores) : {});
-      setResultados((x) => ({ ...x, [c.id]: r }));
-    } catch (e) {
-      setResultados((x) => ({ ...x, [c.id]: { erro: e instanceof ErroExpressao ? e.message : "Fórmula inválida." } }));
-    }
+    const r = await rolarFormula(tituloDoCartao(bloco, c) || bloco.rotulo, formula);
+    setResultados((x) => ({ ...x, [c.id]: r }));
   }
 
   const chip = (ativo: boolean) =>
@@ -151,7 +144,7 @@ export function CampoCartoes({
                   ) : (
                     <>
                       <strong className="font-titulo text-lg text-texto">{r.total}</strong>{" "}
-                      <span className="text-texto-apagado">{r.dados.map((d) => `${d.expressao} [${d.resultados.join(", ")}]`).join(" · ")}</span>
+                      <span className="text-texto-apagado">{r.detalhe}</span>
                     </>
                   )}
                 </p>

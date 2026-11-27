@@ -814,7 +814,7 @@ function TokenMapa({
         <g transform={`translate(${-larguraBarra / 2} ${raio + 6})`} pointerEvents="none">
           <rect width={larguraBarra} height={Math.max(8, raio * 0.28)} rx={3} fill="#000" opacity={0.75} />
           <rect
-            width={larguraBarra * Math.min(1, barra.atual / barra.maximo)}
+            width={larguraBarra * Math.max(0, Math.min(1, barra.atual / barra.maximo))}
             height={Math.max(8, raio * 0.28)}
             rx={3}
             fill={barra.emAlerta ? "#ef4444" : COR_BARRA[barra.cor]}

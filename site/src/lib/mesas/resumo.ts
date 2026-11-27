@@ -1,3 +1,4 @@
+import { lerBarra } from "@/lib/sistemas/barras";
 import type { Personagem } from "@/lib/db/tipos";
 import { valoresSeguros } from "@/lib/personagens/validacao";
 import { calcularFicha } from "@/lib/sistemas/calculos";
@@ -35,10 +36,7 @@ export function barrasPublicas(def: Definicao | null, valores: Record<string, un
     for (const bloco of pagina.blocos) {
       const v = valores[bloco.chave];
       if (bloco.tipo === "barra") {
-        const obj = v && typeof v === "object" && !Array.isArray(v) ? (v as { atual?: unknown; maximo?: unknown }) : {};
-        const guardado = typeof obj.maximo === "number" && obj.maximo > 0 ? obj.maximo : bloco.maximo;
-        const maximo = bloco.porcentagem ? 100 : (maximos[bloco.chave] ?? guardado);
-        const atual = Math.min(maximo, Math.max(0, typeof obj.atual === "number" ? obj.atual : maximo));
+        const { atual, maximo, porcento } = lerBarra(bloco, v, maximos[bloco.chave]);
         saida.push({
           chave: bloco.chave,
           rotulo: bloco.rotulo,
@@ -46,7 +44,7 @@ export function barrasPublicas(def: Definicao | null, valores: Record<string, un
           maximo,
           cor: bloco.cor,
           porcentagem: bloco.porcentagem,
-          emAlerta: bloco.alerta > 0 && (atual / maximo) * 100 < bloco.alerta,
+          emAlerta: atual < 0 || (bloco.alerta > 0 && porcento < bloco.alerta),
         });
       } else if (bloco.tipo === "recurso") {
         const atual = Math.min(bloco.maximo, Math.max(0, typeof v === "number" ? v : bloco.maximo));

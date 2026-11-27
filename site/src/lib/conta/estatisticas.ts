@@ -48,7 +48,8 @@ export function calcularEstatisticas(rolagens: readonly Rolagem[]): Estatisticas
   const contagemSistemas = new Map<string | null, number>();
 
   // A sequência de críticos é contada em ordem cronológica.
-  const cronologica = [...rolagens].sort((a, b) => a.criadoEm.localeCompare(b.criadoEm));
+  // Dados avulsos ("2d6 + 3") não entram em críticos, sorte e sequências: só os testes do sistema.
+  const cronologica = rolagens.filter((r) => r.regra !== "livre").sort((a, b) => a.criadoEm.localeCompare(b.criadoEm));
   for (const r of cronologica) {
     const critico = r.escolhido === r.lados;
     if (critico) criticos++;
@@ -70,7 +71,7 @@ export function calcularEstatisticas(rolagens: readonly Rolagem[]): Estatisticas
     contagemSistemas.set(r.sistemaId, (contagemSistemas.get(r.sistemaId) ?? 0) + 1);
   }
 
-  const indiceSorte = rolagens.length ? Math.round((somaRelativa / rolagens.length) * 100) : null;
+  const indiceSorte = cronologica.length ? Math.round((somaRelativa / cronologica.length) * 100) : null;
   const favoritoEntrada = [...contagemRotulos.entries()]
     .filter(([rotulo]) => rotulo !== "Só o dado")
     .sort((a, b) => b[1] - a[1])[0];

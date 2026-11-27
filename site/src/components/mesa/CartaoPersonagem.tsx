@@ -53,14 +53,14 @@ export function CartaoPersonagem({
         <ul className="mt-3 space-y-1.5">
           {resumo.barras.map((b) => {
             const cor = COR_BARRA[b.cor];
-            const fracao = b.maximo > 0 ? b.atual / b.maximo : 0;
+            const fracao = b.maximo > 0 ? Math.max(0, Math.min(1, b.atual / b.maximo)) : 0;
             return (
               <li key={b.chave}>
                 <div className="relative h-5 overflow-hidden rounded-sm border border-black/60 bg-fundo" role="meter" aria-label={b.rotulo} aria-valuenow={b.atual} aria-valuemin={0} aria-valuemax={b.maximo}>
                   <div className="h-full transition-all" style={{ width: `${fracao * 100}%`, background: b.emAlerta ? "var(--perigo)" : cor }} />
                   <span className="absolute inset-0 flex items-center justify-between px-2 text-[11px] font-semibold text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.9)]">
                     <span className="truncate">{b.rotulo}</span>
-                    <span className="tabular-nums">{b.porcentagem ? `${Math.round(fracao * 100)}%` : `${b.atual}/${b.maximo}`}</span>
+                    <span className={`tabular-nums ${b.atual < 0 ? "text-red-300" : ""}`}>{b.porcentagem ? `${Math.round((b.atual / b.maximo) * 100)}%` : `${b.atual}/${b.maximo}`}</span>
                   </span>
                 </div>
               </li>

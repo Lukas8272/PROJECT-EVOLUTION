@@ -2,8 +2,8 @@
 
 import { ChevronDown, Dices, Minus, Plus, Search, Trash2, X, Zap } from "lucide-react";
 import { useMemo, useState, type CSSProperties } from "react";
-import { avaliar, ErroExpressao, type ResultadoExpressao } from "@/lib/dados/expressao";
-import { chaveBonus, variaveisDaFicha } from "@/lib/sistemas/calculos";
+import { chaveBonus } from "@/lib/sistemas/calculos";
+import { useRolarFormula, type ResultadoFormula } from "./rolagemServidor";
 import { LinhaBonus } from "./LinhaBonus";
 import {
   alvosDeAcao,
@@ -547,15 +547,20 @@ export function CampoRolagem({
   valores: ValoresFicha;
   ajuda: React.ReactNode;
 }) {
-  const [resultado, setResultado] = useState<ResultadoExpressao | null>(null);
+  const [resultado, setResultado] = useState<Extract<ResultadoFormula, { total: number }> | null>(null);
   const [erro, setErro] = useState<string | null>(null);
-  function rolar() {
-    try {
-      setResultado(avaliar(bloco.formula, definicao ? variaveisDaFicha(definicao, valores) : {}));
-      setErro(null);
-    } catch (e) {
-      setErro(e instanceof ErroExpressao ? e.message : "Fórmula inválida.");
+  const [rolando, setRolando] = useState(false);
+  const rolarFormula = useRolarFormula(definicao, valores);
+  async function rolar() {
+    setRolando(true);
+    const r = await rolarFormula(bloco.rotulo, bloco.formula);
+    setRolando(false);
+    if ("erro" in r) {
+      setErro(r.erro);
       setResultado(null);
+    } else {
+      setResultado(r);
+      setErro(null);
     }
   }
   return (
@@ -564,7 +569,8 @@ export function CampoRolagem({
         type="button"
         data-sem-selecao
         onClick={rolar}
-        className="flex h-11 shrink-0 items-center gap-2 rounded-lg border border-destaque bg-destaque/20 px-3 text-sm font-semibold transition hover:bg-destaque/35"
+        disabled={rolando}
+        className="flex h-11 shrink-0 items-center gap-2 rounded-lg border border-destaque bg-destaque/20 px-3 text-sm font-semibold transition hover:bg-destaque/35 disabled:opacity-60"
       >
         <Dices className="h-4 w-4" aria-hidden /> {bloco.rotulo}
       </button>
@@ -575,7 +581,7 @@ export function CampoRolagem({
           <span className="flex flex-wrap items-baseline gap-x-2">
             <strong className="font-titulo text-2xl">{resultado.total}</strong>
             <span className="truncate text-xs text-texto-apagado">
-              {resultado.dados.map((d) => `${d.expressao} [${d.resultados.join(", ")}]`).join(" · ")}
+              {resultado.detalhe}
             </span>
           </span>
         ) : (

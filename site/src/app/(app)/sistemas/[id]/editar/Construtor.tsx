@@ -776,13 +776,12 @@ function ConfigTipo({
                 className="campo"
                 min={1}
                 value={bloco.maximo}
-                disabled={bloco.porcentagem}
                 onChange={(e) => mudar({ maximo: Math.max(1, Number(e.target.value) || 1) })}
               />
             </label>
             <Alternador
               ativo={bloco.porcentagem}
-              onClick={() => mudar({ porcentagem: !bloco.porcentagem, maximo: !bloco.porcentagem ? 100 : bloco.maximo })}
+              onClick={() => mudar({ porcentagem: !bloco.porcentagem })}
             >
               Mostrar em %
             </Alternador>
